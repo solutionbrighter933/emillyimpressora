@@ -182,6 +182,8 @@ export default function ReviewsSection() {
     instagram: "",
     orderNumber: "",
   });
+  const [rating, setRating] = useState(5);
+  const [hoverRating, setHoverRating] = useState(0);
   const [photos, setPhotos] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -223,6 +225,7 @@ export default function ReviewsSection() {
     });
     
     setFormData({ comment: "", instagram: "", orderNumber: "" });
+    setRating(5);
     setPhotos([]);
     setShowForm(false);
     setIsSubmitting(false);
@@ -301,6 +304,36 @@ export default function ReviewsSection() {
                   Compartilhe sua experiência
                 </h3>
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  <div>
+                    <label className="text-sm text-muted-foreground mb-1.5 block">
+                      Sua avaliação <span className="text-red-400">*</span>
+                    </label>
+                    <div className="flex gap-1">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setRating(star)}
+                          onMouseEnter={() => setHoverRating(star)}
+                          onMouseLeave={() => setHoverRating(0)}
+                          className="p-1 transition-transform hover:scale-110"
+                          data-testid={`rating-star-${star}`}
+                        >
+                          <Star
+                            className={`w-7 h-7 transition-colors ${
+                              star <= (hoverRating || rating)
+                                ? "fill-yellow-400 text-yellow-400"
+                                : "fill-muted text-muted-foreground/30"
+                            }`}
+                          />
+                        </button>
+                      ))}
+                      <span className="ml-2 text-sm text-muted-foreground self-center">
+                        {rating} estrela{rating !== 1 ? "s" : ""}
+                      </span>
+                    </div>
+                  </div>
+                  
                   <div>
                     <label className="text-sm text-muted-foreground mb-1.5 block">
                       Seu comentário <span className="text-red-400">*</span>
