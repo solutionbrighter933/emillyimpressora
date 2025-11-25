@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { FaFlagUsa } from "react-icons/fa";
 import { motion } from "framer-motion";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
@@ -11,6 +10,7 @@ import productImage1 from "@assets/lancheira_1764031985613.png";
 import productImage2 from "@assets/lancheira2_1764031985612.png";
 import productImage3 from "@assets/lancheira3_1764031985611.png";
 import productImage4 from "@assets/lancheira4_1764031985607.png";
+import usaFlagImage from "@assets/kimklmk_1764047191187.webp";
 
 const productImages = [
   { src: productImage1, alt: "Marmita Elétrica - Kit Completo" },
@@ -75,7 +75,7 @@ export default function HeroSection() {
           transition={{ duration: 0.5, delay: 0.2 }}
           className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card/50 border border-border mb-6 backdrop-blur-sm"
         >
-          <FaFlagUsa className="w-4 h-4" />
+          <img src={usaFlagImage} alt="USA Flag" className="w-5 h-4 object-cover rounded-sm" />
           <span className="text-sm text-muted-foreground">Produto Importado</span>
         </motion.div>
 
