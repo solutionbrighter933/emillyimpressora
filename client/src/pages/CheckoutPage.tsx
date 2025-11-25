@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Badge } from "@/components/ui/badge";
@@ -291,23 +290,23 @@ export default function CheckoutPage() {
                       onValueChange={(value) => setPaymentMethod(value as "pix" | "card")}
                       className="space-y-3"
                     >
-                      <div
-                        className={`relative rounded-lg border p-3 sm:p-4 cursor-pointer transition-all ${
+                      <label
+                        htmlFor="pix"
+                        className={`relative flex rounded-lg border p-3 sm:p-4 cursor-pointer transition-all ${
                           paymentMethod === "pix"
                             ? "border-green-500 bg-green-500/10"
                             : "border-border hover:border-muted-foreground/50"
                         }`}
-                        onClick={() => setPaymentMethod("pix")}
                         data-testid="payment-pix"
                       >
-                        <div className="flex items-start gap-3">
+                        <div className="flex items-start gap-3 w-full">
                           <RadioGroupItem value="pix" id="pix" className="mt-1" />
                           <div className="flex-1 min-w-0">
                             <div className="flex flex-wrap items-center gap-2 mb-1">
                               <SiPix className="w-4 h-4 text-green-400 flex-shrink-0" />
-                              <Label htmlFor="pix" className="font-semibold cursor-pointer text-sm sm:text-base">
+                              <span className="font-semibold text-sm sm:text-base">
                                 PIX
-                              </Label>
+                              </span>
                               <Badge className="bg-green-500/20 text-green-400 border-green-500/50 text-xs">
                                 74% OFF
                               </Badge>
@@ -326,25 +325,25 @@ export default function CheckoutPage() {
                             <Check className="w-4 h-4 text-green-400" />
                           </div>
                         )}
-                      </div>
+                      </label>
 
-                      <div
-                        className={`relative rounded-lg border p-3 sm:p-4 cursor-pointer transition-all ${
+                      <label
+                        htmlFor="card"
+                        className={`relative flex rounded-lg border p-3 sm:p-4 cursor-pointer transition-all ${
                           paymentMethod === "card"
                             ? "border-purple-500 bg-purple-500/10"
                             : "border-border hover:border-muted-foreground/50"
                         }`}
-                        onClick={() => setPaymentMethod("card")}
                         data-testid="payment-card"
                       >
-                        <div className="flex items-start gap-3">
+                        <div className="flex items-start gap-3 w-full">
                           <RadioGroupItem value="card" id="card" className="mt-1" />
                           <div className="flex-1 min-w-0">
                             <div className="flex flex-wrap items-center gap-2 mb-1">
                               <CreditCard className="w-4 h-4 text-purple-400 flex-shrink-0" />
-                              <Label htmlFor="card" className="font-semibold cursor-pointer text-sm sm:text-base">
+                              <span className="font-semibold text-sm sm:text-base">
                                 Cartão
-                              </Label>
+                              </span>
                               <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/50 text-xs">
                                 69% OFF
                               </Badge>
@@ -363,7 +362,7 @@ export default function CheckoutPage() {
                             <Check className="w-4 h-4 text-purple-400" />
                           </div>
                         )}
-                      </div>
+                      </label>
                     </RadioGroup>
                   </CardContent>
                 </Card>
