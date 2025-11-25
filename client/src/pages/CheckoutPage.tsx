@@ -274,6 +274,15 @@ export default function CheckoutPage() {
                         )}
                       />
                     </div>
+
+                    {form.watch("cep") && form.watch("estado") && form.watch("cidade") && form.watch("bairro") && form.watch("rua") && form.watch("numero") && (
+                      <div className="mt-4 p-3 rounded-lg bg-green-500/10 border border-green-500/30">
+                        <p className="text-sm text-green-400 font-medium text-center flex items-center justify-center gap-2">
+                          <Truck className="w-4 h-4" />
+                          Seu produto chegará em até 7 dias úteis!!
+                        </p>
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
 
