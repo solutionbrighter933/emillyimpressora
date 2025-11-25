@@ -51,7 +51,7 @@ const existingReviews = [
     username: "@anna.diaas_",
     instagramUrl: "https://www.instagram.com/anna.diaas_?igsh=MXY4NDY1emd4Z2Vwbg==",
     avatar: profileAnnaDiaas,
-    comment: "Este foi um presente de aniversário para a minha filha e ela ficou super feliz! agora ele pode levar sobras de comida fria e reaquecê-las enquanto tá no trabalho para ter uma refeição caseira quentinha.",
+    comment: "Este foi um presente de aniversário para o meu irmão e ele ficou super feliz! agora ele pode levar comida fria e reaquecê-las enquanto tá no trabalho para ter uma refeição caseira quentinhaa!",
     photos: [reviewPhoto5, reviewPhoto6],
     date: "2025-11-21 17:38",
     rating: 5,
