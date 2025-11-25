@@ -9,7 +9,7 @@ import { useLocation } from "wouter";
 const instagramBuyers = [
   "@amandamelo474",
   "@leonardi.sandra",
-  "@drica_importados",
+  "@jessi_oliveira",
   "@patriciabarcellos40",
   "@adrianacristina26",
   "@leticia_a_carvalho65",

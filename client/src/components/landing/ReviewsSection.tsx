@@ -33,7 +33,7 @@ const existingReviews = [
     avatar: profileAcaettano,
     comment: "Fiquei surpresa com o quão quente ele fica. Tentei usá-lo e achei que a bateria tinha acabado, mas foi apenas erro meu. Ótimo para quando você não tem acesso a um micro-ondas e quer uma refeição quente. Não jogue o manual de instruções fora. Preciso ver se há mais recipientes para alimentos, porque um só não é suficiente se você for preguiçoso para lavar louça como eu. rsrs. Funciona muito bem.",
     photos: [reviewPhoto1, reviewPhoto2],
-    date: "2025-11-15 14:30",
+    minutesAgo: 17,
     rating: 5,
   },
   {
@@ -43,7 +43,7 @@ const existingReviews = [
     avatar: profileByaguerra,
     comment: "Vem com sua própria tigela e estojo para transporte, esquenta muito bem! bem feita e de ótima qualidade, não derrama o conteúdo da tigela, adorei para usar no trabalho, todos os meus colegas ficaram com inveja.",
     photos: [reviewPhoto3, reviewPhoto4],
-    date: "2025-11-08 16:37",
+    minutesAgo: 56,
     rating: 5,
   },
   {
@@ -53,7 +53,7 @@ const existingReviews = [
     avatar: profileAnnaDiaas,
     comment: "Este foi um presente de aniversário para o meu irmão e ele ficou super feliz! agora ele pode levar comida fria e reaquecê-las enquanto tá no trabalho para ter uma refeição caseira quentinhaa!",
     photos: [reviewPhoto5, reviewPhoto6],
-    date: "2025-11-21 17:38",
+    minutesAgo: 127,
     rating: 5,
   },
 ];
@@ -78,13 +78,13 @@ function StarRating({ rating }: { rating: number }) {
 function ReviewCard({ review }: { review: typeof existingReviews[0] }) {
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
   
-  const formatDate = (dateStr: string) => {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString("pt-BR", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
+  const formatRelativeTime = (minutesAgo: number) => {
+    if (minutesAgo < 60) {
+      return `há ${minutesAgo} minutos`;
+    } else {
+      const hours = Math.floor(minutesAgo / 60);
+      return `há ${hours}h atrás`;
+    }
   };
 
   return (
@@ -116,7 +116,7 @@ function ReviewCard({ review }: { review: typeof existingReviews[0] }) {
                 </a>
                 <StarRating rating={review.rating} />
               </div>
-              <p className="text-xs text-muted-foreground">{formatDate(review.date)}</p>
+              <p className="text-xs text-muted-foreground">{formatRelativeTime(review.minutesAgo)}</p>
             </div>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed mb-3">
