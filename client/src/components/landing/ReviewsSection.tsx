@@ -22,6 +22,8 @@ import reviewPhoto1 from "@assets/prod1_1764087539024.png";
 import reviewPhoto2 from "@assets/prod2_1764087539023.png";
 import reviewPhoto3 from "@assets/prod5_1764087719585.png";
 import reviewPhoto4 from "@assets/prod6_1764087719584.png";
+import reviewPhoto5 from "@assets/prod3_1764087859329.png";
+import reviewPhoto6 from "@assets/prod4_1764087859328.png";
 
 const existingReviews = [
   {
@@ -50,7 +52,7 @@ const existingReviews = [
     instagramUrl: "https://www.instagram.com/anna.diaas_?igsh=MXY4NDY1emd4Z2Vwbg==",
     avatar: profileAnnaDiaas,
     comment: "Este foi um presente de aniversário para a minha filha e ela ficou super feliz! agora ele pode levar sobras de comida fria e reaquecê-las enquanto tá no trabalho para ter uma refeição caseira quentinha.",
-    photos: [],
+    photos: [reviewPhoto5, reviewPhoto6],
     date: "2025-11-21 17:38",
     rating: 5,
   },
