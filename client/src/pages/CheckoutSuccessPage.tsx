@@ -105,7 +105,7 @@ export default function CheckoutSuccessPage() {
     if (paymentStatus === 'succeeded' && orderInfo && !purchaseTrackedRef.current) {
       purchaseTrackedRef.current = true;
       const valueInReais = orderInfo.amountTotal ? orderInfo.amountTotal / 100 : 48.24;
-      trackPurchase(valueInReais, 'alimosty_marmita', 'ALIMOSTY - Marmita Elétrica');
+      trackPurchase(valueInReais, 'xiaomi_marmita', 'XIAOMI - Marmita Elétrica');
     }
   }, [paymentStatus, orderInfo]);
 
@@ -364,7 +364,7 @@ export default function CheckoutSuccessPage() {
                   <div className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-2xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center overflow-hidden border border-purple-500/30 shadow-xl">
                     <img 
                       src={productImage} 
-                      alt="ALIMOSTY - Marmita Elétrica" 
+                      alt="XIAOMI - Marmita Elétrica" 
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -379,7 +379,7 @@ export default function CheckoutSuccessPage() {
                       Pagamento Confirmado
                     </span>
                     <h2 className="text-xl sm:text-2xl font-bold mb-1">
-                      ALIMOSTY
+                      XIAOMI
                     </h2>
                     <p className="text-muted-foreground mb-2">
                       Marmita Elétrica Aquecida Premium

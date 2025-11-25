@@ -54,7 +54,7 @@ export const trackAddPaymentInfo = (paymentMethod: string) => {
   }
 };
 
-export const trackPurchase = (value: number, contentId: string = 'alimosty_marmita', contentName: string = 'ALIMOSTY - Marmita Elétrica') => {
+export const trackPurchase = (value: number, contentId: string = 'xiaomi_marmita', contentName: string = 'XIAOMI - Marmita Elétrica') => {
   if (typeof window !== 'undefined' && window.fbq) {
     window.fbq('track', 'Purchase', {
       value: value,

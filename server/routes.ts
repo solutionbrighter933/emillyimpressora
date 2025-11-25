@@ -8,7 +8,7 @@ const PRODUCT_PRICES = {
   card: 4824,
 };
 
-const PRODUCT_NAME = 'ALIMOSTY - Marmita Elétrica';
+const PRODUCT_NAME = 'XIAOMI - Marmita Elétrica';
 const PRODUCT_DESCRIPTION = 'Marmita elétrica de aço inoxidável com aquecimento rápido';
 
 export async function registerRoutes(app: Express): Promise<Server> {

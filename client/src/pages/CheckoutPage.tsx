@@ -118,7 +118,7 @@ export default function CheckoutPage() {
               Finalizar <span className="gradient-text">Compra</span>
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base">
-              Preencha seus dados para receber sua ALIMOSTY
+              Preencha seus dados para receber sua XIAOMI
             </p>
           </div>
         </motion.div>
@@ -411,12 +411,12 @@ export default function CheckoutPage() {
                   <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
                     <img 
                       src={productImage} 
-                      alt="ALIMOSTY Lancheira Elétrica" 
+                      alt="XIAOMI Lancheira Elétrica" 
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm">ALIMOSTY</p>
+                    <p className="font-semibold text-sm">XIAOMI</p>
                     <p className="text-xs text-muted-foreground truncate">
                       Lancheira Elétrica Aquecida
                     </p>

@@ -191,12 +191,12 @@ export default function PaymentPixPage() {
                 <div className="w-14 h-14 rounded-lg bg-gradient-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
                   <img 
                     src={productImage} 
-                    alt="ALIMOSTY" 
+                    alt="XIAOMI" 
                     className="w-full h-full object-cover"
                   />
                 </div>
                 <div className="flex-1">
-                  <p className="font-semibold">ALIMOSTY - Marmita Elétrica</p>
+                  <p className="font-semibold">XIAOMI - Marmita Elétrica</p>
                   <p className="text-xs text-muted-foreground">Lancheira Elétrica Aquecida</p>
                 </div>
                 <div className="text-right">

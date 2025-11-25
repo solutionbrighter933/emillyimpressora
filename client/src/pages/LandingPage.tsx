@@ -12,7 +12,7 @@ import { trackViewContent } from "@/lib/metaPixel";
 
 export default function LandingPage() {
   useEffect(() => {
-    trackViewContent('ALIMOSTY - Marmita Elétrica', 'alimosty_marmita', 48.24);
+    trackViewContent('XIAOMI - Marmita Elétrica', 'xiaomi_marmita', 48.24);
   }, []);
 
   return (
