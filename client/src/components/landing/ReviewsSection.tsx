@@ -10,7 +10,9 @@ import {
   Dialog,
   DialogContent,
   DialogClose,
+  DialogTitle,
 } from "@/components/ui/dialog";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { useToast } from "@/hooks/use-toast";
 
 import profileAcaettano from "@assets/Imagem do WhatsApp de 2025-11-25 à(s) 13.10.41_6625a740_1764087338846.jpg";
@@ -18,6 +20,8 @@ import profileByaguerra from "@assets/Imagem do WhatsApp de 2025-11-25 à(s) 13.
 import profileAnnaDiaas from "@assets/Imagem do WhatsApp de 2025-11-25 à(s) 13.10.42_30151bad_1764087338850.jpg";
 import reviewPhoto1 from "@assets/prod1_1764087539024.png";
 import reviewPhoto2 from "@assets/prod2_1764087539023.png";
+import reviewPhoto3 from "@assets/prod5_1764087719585.png";
+import reviewPhoto4 from "@assets/prod6_1764087719584.png";
 
 const existingReviews = [
   {
@@ -36,7 +40,7 @@ const existingReviews = [
     instagramUrl: "https://www.instagram.com/byaguerra_?igsh=MWx6ZWR5N203bGJoaQ==",
     avatar: profileByaguerra,
     comment: "Vem com sua própria tigela e estojo para transporte, esquenta muito bem! bem feita e de ótima qualidade, não derrama o conteúdo da tigela, adorei para usar no trabalho, todos os meus colegas ficaram com inveja.",
-    photos: [],
+    photos: [reviewPhoto3, reviewPhoto4],
     date: "2025-11-08 16:37",
     rating: 5,
   },
@@ -146,7 +150,10 @@ function ReviewCard({ review }: { review: typeof existingReviews[0] }) {
       </Card>
 
       <Dialog open={!!selectedPhoto} onOpenChange={() => setSelectedPhoto(null)}>
-        <DialogContent className="max-w-2xl p-0 overflow-hidden bg-background/95 backdrop-blur-sm border-border">
+        <DialogContent className="max-w-2xl p-0 overflow-hidden bg-background/95 backdrop-blur-sm border-border" aria-describedby={undefined}>
+          <VisuallyHidden>
+            <DialogTitle>Foto da avaliação</DialogTitle>
+          </VisuallyHidden>
           <div className="relative">
             <DialogClose className="absolute top-2 right-2 z-10 p-2 rounded-full bg-background/80 hover:bg-background border border-border transition-colors">
               <X className="w-5 h-5" />
