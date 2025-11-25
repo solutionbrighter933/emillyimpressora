@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { Button } from "@/components/ui/button";
-import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { motion } from "framer-motion";
+import { ChevronDown, ChevronLeft, ChevronRight, ShoppingCart } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { useLocation } from "wouter";
@@ -22,6 +22,7 @@ const productImages = [
 export default function HeroSection() {
   const [, navigate] = useLocation();
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [showFixedButton, setShowFixedButton] = useState(false);
   
   const [emblaRef, emblaApi] = useEmblaCarousel(
     { loop: true, align: "center" },
@@ -53,6 +54,16 @@ export default function HeroSection() {
   const scrollToFeatures = () => {
     document.getElementById("features")?.scrollIntoView({ behavior: "smooth" });
   };
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const scrollY = window.scrollY;
+      setShowFixedButton(scrollY > 400);
+    };
+
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   return (
     <section
@@ -193,6 +204,28 @@ export default function HeroSection() {
           Saiba Mais
         </Button>
       </motion.div>
+
+      <AnimatePresence>
+        {showFixedButton && (
+          <motion.div
+            initial={{ opacity: 0, y: 100 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 100 }}
+            transition={{ duration: 0.3 }}
+            className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[9999]"
+          >
+            <Button
+              size="lg"
+              className="gradient-bg glow-effect text-white font-semibold px-8 py-6 text-lg hover:scale-105 transition-transform shadow-2xl"
+              data-testid="button-buy-now-fixed"
+              onClick={() => navigate("/checkout")}
+            >
+              <ShoppingCart className="w-5 h-5 mr-2" />
+              Comprar Agora
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
