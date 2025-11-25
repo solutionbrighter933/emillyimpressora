@@ -249,20 +249,7 @@ export default function ReviewsSection() {
       return;
     }
 
-    setIsSubmitting(true);
-    
-    await new Promise(resolve => setTimeout(resolve, 1500));
-    
-    toast({
-      title: "Avaliação enviada!",
-      description: "Obrigado por compartilhar sua experiência. Sua avaliação será analisada.",
-    });
-    
-    setFormData({ comment: "", instagram: "", orderNumber: "" });
-    setRating(5);
-    setPhotos([]);
-    setShowForm(false);
-    setIsSubmitting(false);
+    setShowSignupDialog(true);
   };
 
   return (
