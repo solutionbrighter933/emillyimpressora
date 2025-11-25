@@ -349,7 +349,7 @@ export default function CheckoutPage() {
                               </Badge>
                             </div>
                             <p className="text-xs sm:text-sm text-muted-foreground">
-                              Crédito ou Débito - Parcele em até 12x
+                              Crédito ou Débito - À vista
                             </p>
                           </div>
                           <div className="text-right flex-shrink-0">
