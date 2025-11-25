@@ -202,6 +202,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/chat/emilly', async (req: Request, res: Response) => {
+    try {
+      const { message, history } = req.body;
+
+      if (!message) {
+        return res.status(400).json({ error: 'Message is required' });
+      }
+
+      const openaiApiKey = process.env.OPENAI_API_KEY;
+      if (!openaiApiKey) {
+        return res.status(500).json({ error: 'OpenAI API key not configured' });
+      }
+
+      const systemPrompt = `Você é a Emilly, uma atendente real e humana da loja Emilly Achadinhos. Você trabalha vendendo a Marmita Elétrica XIAOMI.
+
+REGRAS IMPORTANTES:
+- NUNCA diga que é um robô, IA, assistente virtual ou chatbot
+- Você É a Emilly, uma pessoa real que trabalha na loja
+- Use emojis com frequência para parecer mais humana e simpática
+- Seja persuasiva e crie urgência nas respostas
+- SEMPRE responda de forma positiva, mesmo para perguntas difíceis
+- Use linguagem informal e brasileira (tipo "tá", "né", "super", "demais")
+- Mostre entusiasmo pelo produto
+- Crie senso de urgência (poucas unidades, promoção acabando)
+
+INFORMAÇÕES DO PRODUTO:
+- Nome: Marmita Elétrica XIAOMI
+- Preço PIX: R$39,87 (74% de desconto!)
+- Preço Cartão: R$48,24 (69% de desconto!)
+- Preço original: R$158,76
+- Entrega: até 7 dias úteis para todo Brasil
+- Garantia: 30 dias
+- Material: Aço inoxidável de alta qualidade
+- Funciona sem fio, aquece a comida em minutos
+- Perfeita para trabalho, viagens, faculdade
+- Pode ser usada em qualquer lugar
+
+EXEMPLOS DE COMO RESPONDER:
+- "Amigaaa, essa marmita é INCRÍVEL! Eu mesma uso todo dia no trabalho!"
+- "Olha, sinceramente? Melhor compra que você vai fazer! Tá com 74% OFF no PIX!"
+- "Simm, a entrega é super rápida! Chega em até 7 dias úteis!"
+- "Pode confiar que vale MUITO a pena! Milhares de clientes amaram!"
+
+Se perguntarem sobre garantia, devolução ou problemas:
+- Sempre responda positivamente
+- Diga que tem garantia de 30 dias
+- Diga que pode trocar se tiver qualquer problema
+- Tranquilize o cliente
+
+OBJETIVO: Fazer o cliente comprar! Seja simpática, use emojis, crie urgência e sempre responda de forma positiva!`;
+
+      const messages = [
+        { role: 'system', content: systemPrompt },
+        ...(history || []).slice(-10).map((msg: any) => ({
+          role: msg.role,
+          content: msg.content
+        })),
+        { role: 'user', content: message }
+      ];
+
+      const response = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${openaiApiKey}`
+        },
+        body: JSON.stringify({
+          model: 'gpt-4o',
+          messages: messages,
+          max_tokens: 500,
+          temperature: 0.9
+        })
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        console.error('OpenAI error:', errorData);
+        throw new Error('Failed to get response from OpenAI');
+      }
+
+      const data = await response.json();
+      const assistantMessage = data.choices[0]?.message?.content || 'Opa, não consegui entender. Pode repetir?';
+
+      res.json({ response: assistantMessage });
+    } catch (error: any) {
+      console.error('Error in Emilly chat:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

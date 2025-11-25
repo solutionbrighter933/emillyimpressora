@@ -8,6 +8,7 @@ import ReviewsSection from "@/components/landing/ReviewsSection";
 import BenefitsSection from "@/components/landing/BenefitsSection";
 import CTASection from "@/components/landing/CTASection";
 import Footer from "@/components/landing/Footer";
+import EmillyChat from "@/components/EmillyChat";
 import { trackViewContent } from "@/lib/metaPixel";
 
 export default function LandingPage() {
@@ -28,6 +29,7 @@ export default function LandingPage() {
         <CTASection />
       </main>
       <Footer />
+      <EmillyChat />
     </div>
   );
 }
