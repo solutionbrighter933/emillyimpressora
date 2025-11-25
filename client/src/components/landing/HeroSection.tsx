@@ -193,21 +193,7 @@ export default function HeroSection() {
           Saiba Mais
         </Button>
       </motion.div>
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 1, delay: 1.2 }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 z-20"
-      >
-        <button
-          onClick={scrollToFeatures}
-          className="flex flex-col items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
-          data-testid="button-scroll-down"
-        >
-          <span className="text-sm">Explorar</span>
-          <ChevronDown className="w-6 h-6 animate-scroll-indicator" />
-        </button>
-      </motion.div>
+      
     </section>
   );
 }
