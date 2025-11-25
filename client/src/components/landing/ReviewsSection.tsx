@@ -177,6 +177,16 @@ function ReviewCard({ review }: { review: typeof existingReviews[0] }) {
 export default function ReviewsSection() {
   const { toast } = useToast();
   const [showForm, setShowForm] = useState(false);
+  const [showSignupDialog, setShowSignupDialog] = useState(false);
+  const [signupData, setSignupData] = useState({
+    email: "",
+    phone: "",
+    cpf: "",
+    birthDate: "",
+    cep: "",
+    password: "",
+  });
+  const [isSigningUp, setIsSigningUp] = useState(false);
   const [formData, setFormData] = useState({
     comment: "",
     instagram: "",
@@ -186,6 +196,30 @@ export default function ReviewsSection() {
   const [hoverRating, setHoverRating] = useState(0);
   const [photos, setPhotos] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  const handleSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!signupData.email || !signupData.phone || !signupData.cpf || 
+        !signupData.birthDate || !signupData.cep || !signupData.password) {
+      toast({
+        title: "Campos obrigatórios",
+        description: "Por favor, preencha todos os campos.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    setIsSigningUp(true);
+    await new Promise(resolve => setTimeout(resolve, 2000));
+    setIsSigningUp(false);
+    
+    toast({
+      title: "Servidores sobrecarregados",
+      description: "No momento estamos com os servidores sobrecarregados, tente novamente mais tarde.",
+      variant: "destructive",
+    });
+  };
 
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
@@ -265,6 +299,18 @@ export default function ReviewsSection() {
           <p className="text-muted-foreground">
             (284 avaliações)
           </p>
+          <p className="text-sm text-pink-400 mt-2">
+            (Avaliações mais recentes!)
+          </p>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowSignupDialog(true)}
+            className="mt-3 border-pink-500/50 text-pink-400 hover:bg-pink-500/10"
+            data-testid="button-ver-mais"
+          >
+            Ver Mais
+          </Button>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
@@ -438,6 +484,110 @@ export default function ReviewsSection() {
           )}
         </motion.div>
       </div>
+
+      <Dialog open={showSignupDialog} onOpenChange={setShowSignupDialog}>
+        <DialogContent className="max-w-md bg-background/95 backdrop-blur-sm border-border" aria-describedby={undefined}>
+          <VisuallyHidden>
+            <DialogTitle>Criar conta</DialogTitle>
+          </VisuallyHidden>
+          <div className="space-y-4">
+            <div className="text-center">
+              <h3 className="text-xl font-bold mb-1">Criar Conta</h3>
+              <p className="text-sm text-muted-foreground">
+                Crie sua conta para ver todas as avaliações
+              </p>
+            </div>
+            
+            <form onSubmit={handleSignup} className="space-y-3">
+              <div>
+                <label className="text-sm text-muted-foreground mb-1 block">
+                  E-mail <span className="text-red-400">*</span>
+                </label>
+                <Input
+                  type="email"
+                  placeholder="seu@email.com"
+                  value={signupData.email}
+                  onChange={(e) => setSignupData({ ...signupData, email: e.target.value })}
+                  data-testid="input-signup-email"
+                />
+              </div>
+              
+              <div>
+                <label className="text-sm text-muted-foreground mb-1 block">
+                  Telefone <span className="text-red-400">*</span>
+                </label>
+                <Input
+                  type="tel"
+                  placeholder="(00) 00000-0000"
+                  value={signupData.phone}
+                  onChange={(e) => setSignupData({ ...signupData, phone: e.target.value })}
+                  data-testid="input-signup-phone"
+                />
+              </div>
+              
+              <div>
+                <label className="text-sm text-muted-foreground mb-1 block">
+                  CPF <span className="text-red-400">*</span>
+                </label>
+                <Input
+                  type="text"
+                  placeholder="000.000.000-00"
+                  value={signupData.cpf}
+                  onChange={(e) => setSignupData({ ...signupData, cpf: e.target.value })}
+                  data-testid="input-signup-cpf"
+                />
+              </div>
+              
+              <div>
+                <label className="text-sm text-muted-foreground mb-1 block">
+                  Data de Nascimento <span className="text-red-400">*</span>
+                </label>
+                <Input
+                  type="date"
+                  value={signupData.birthDate}
+                  onChange={(e) => setSignupData({ ...signupData, birthDate: e.target.value })}
+                  data-testid="input-signup-birthdate"
+                />
+              </div>
+              
+              <div>
+                <label className="text-sm text-muted-foreground mb-1 block">
+                  CEP <span className="text-red-400">*</span>
+                </label>
+                <Input
+                  type="text"
+                  placeholder="00000-000"
+                  value={signupData.cep}
+                  onChange={(e) => setSignupData({ ...signupData, cep: e.target.value })}
+                  data-testid="input-signup-cep"
+                />
+              </div>
+              
+              <div>
+                <label className="text-sm text-muted-foreground mb-1 block">
+                  Criar Senha <span className="text-red-400">*</span>
+                </label>
+                <Input
+                  type="password"
+                  placeholder="Mínimo 6 caracteres"
+                  value={signupData.password}
+                  onChange={(e) => setSignupData({ ...signupData, password: e.target.value })}
+                  data-testid="input-signup-password"
+                />
+              </div>
+              
+              <Button
+                type="submit"
+                disabled={isSigningUp}
+                className="w-full gradient-bg text-white font-semibold"
+                data-testid="button-signup-submit"
+              >
+                {isSigningUp ? "Processando..." : "Continuar"}
+              </Button>
+            </form>
+          </div>
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }
