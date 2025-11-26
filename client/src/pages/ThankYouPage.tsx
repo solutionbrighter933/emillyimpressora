@@ -16,14 +16,13 @@ import { useLocation } from "wouter";
 
 import productImage from "@assets/esfrag1_1764195845195.png";
 import roboImage from "@assets/roboquelimpa_1764197663142.png";
-import ebookImage from "@assets/fotodoebook_1764184916411.png";
 
 interface OrderItem {
   id: string;
   title: string;
   price: number;
   image?: string;
-  type: 'main' | 'orderbump' | 'upsell' | 'downsell';
+  type: 'main' | 'orderbump' | 'upsell';
 }
 
 export default function ThankYouPage() {
@@ -79,18 +78,6 @@ export default function ThankYouPage() {
       });
     }
 
-    const downsellAccepted = sessionStorage.getItem('downsellAccepted');
-    const downsellPaid = sessionStorage.getItem('downsellPaid');
-    if (downsellAccepted === 'true' && downsellPaid === 'true') {
-      items.push({
-        id: 'ebook-receitas',
-        title: 'E-book 365 Receitas Fit',
-        price: 19.78,
-        image: ebookImage,
-        type: 'downsell',
-      });
-    }
-
     setOrderItems(items);
     setTotalValue(items.reduce((acc, item) => acc + item.price, 0));
   }, []);
@@ -100,7 +87,6 @@ export default function ThankYouPage() {
       case 'main': return 'Produto Principal';
       case 'orderbump': return 'Adicional';
       case 'upsell': return 'Oferta Especial';
-      case 'downsell': return 'Oferta Especial';
       default: return '';
     }
   };
@@ -110,7 +96,6 @@ export default function ThankYouPage() {
       case 'main': return 'bg-green-500/20 text-green-400';
       case 'orderbump': return 'bg-orange-500/20 text-orange-400';
       case 'upsell': return 'bg-purple-500/20 text-purple-400';
-      case 'downsell': return 'bg-pink-500/20 text-pink-400';
       default: return 'bg-gray-500/20 text-gray-400';
     }
   };

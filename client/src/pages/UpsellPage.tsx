@@ -142,7 +142,7 @@ export default function UpsellPage() {
 
   const handleDeclineUpsell = () => {
     sessionStorage.setItem('upsellAccepted', 'false');
-    navigate('/oferta/ebook');
+    navigate('/obrigado');
   };
 
   const handleCopyPix = () => {
