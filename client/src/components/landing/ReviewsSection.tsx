@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Star, Camera, Send, Instagram, X } from "lucide-react";
+import { Star, Camera, Send, Instagram } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -9,7 +9,6 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
   Dialog,
   DialogContent,
-  DialogClose,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
@@ -18,12 +17,6 @@ import { useToast } from "@/hooks/use-toast";
 import profileAcaettano from "@assets/Imagem do WhatsApp de 2025-11-25 à(s) 13.10.41_6625a740_1764087338846.jpg";
 import profileByaguerra from "@assets/Imagem do WhatsApp de 2025-11-25 à(s) 13.10.41_8da7cfb8_1764087338848.jpg";
 import profileAnnaDiaas from "@assets/Imagem do WhatsApp de 2025-11-25 à(s) 13.10.42_30151bad_1764087338850.jpg";
-import reviewPhoto1 from "@assets/prod1_1764087539024.png";
-import reviewPhoto2 from "@assets/prod2_1764087539023.png";
-import reviewPhoto3 from "@assets/prod5_1764087719585.png";
-import reviewPhoto4 from "@assets/prod6_1764087719584.png";
-import reviewPhoto5 from "@assets/prod3_1764087859329.png";
-import reviewPhoto6 from "@assets/prod4_1764087859328.png";
 
 const existingReviews = [
   {
@@ -31,8 +24,7 @@ const existingReviews = [
     username: "@acaettano_",
     instagramUrl: "https://www.instagram.com/acaettano_?igsh=aDJiaHBzMWdnbzZ6",
     avatar: profileAcaettano,
-    comment: "Fiquei surpresa com o quão quente ele fica. Tentei usá-lo e achei que a bateria tinha acabado, mas foi apenas erro meu. Ótimo para quando você não tem acesso a um micro-ondas e quer uma refeição quente. Não jogue o manual de instruções fora. Preciso ver se há mais recipientes para alimentos, porque um só não é suficiente se você for preguiçoso para lavar louça como eu. rsrs. Funciona muito bem.",
-    photos: [reviewPhoto1, reviewPhoto2],
+    comment: "Gente, esse esfregão é MARAVILHOSO! Limpo o box do banheiro em segundos, sem precisar ficar abaixando ou molhando as mãos. O sistema de torção é muito prático, só empurro e puxo que ele já sai sequinho. Minha coluna agradece! rsrs. Já indiquei pra minha mãe e minhas vizinhas.",
     minutesAgo: 17,
     rating: 5,
   },
@@ -41,8 +33,7 @@ const existingReviews = [
     username: "@byaguerra_",
     instagramUrl: "https://www.instagram.com/byaguerra_?igsh=MWx6ZWR5N203bGJoaQ==",
     avatar: profileByaguerra,
-    comment: "Vem com sua própria tigela e estojo para transporte, esquenta muito bem! bem feita e de ótima qualidade, não derrama o conteúdo da tigela, adorei para usar no trabalho, todos os meus colegas ficaram com inveja.",
-    photos: [reviewPhoto3, reviewPhoto4],
+    comment: "Comprei achando que era mais um produtinho qualquer, mas me surpreendi DEMAIS! Uso pra limpar os vidros do carro e fica impecável, sem manchas. A esponja de PVA absorve muito bem e é super fácil de lavar. Compacto e cabe em qualquer cantinho. Valeu muito a pena!",
     minutesAgo: 56,
     rating: 5,
   },
@@ -51,8 +42,7 @@ const existingReviews = [
     username: "@anna.diaas_",
     instagramUrl: "https://www.instagram.com/anna.diaas_?igsh=MXY4NDY1emd4Z2Vwbg==",
     avatar: profileAnnaDiaas,
-    comment: "Este foi um presente de aniversário para o meu irmão e ele ficou super feliz! agora ele pode levar comida fria e reaquecê-las enquanto tá no trabalho para ter uma refeição caseira quentinhaa!",
-    photos: [reviewPhoto5, reviewPhoto6],
+    comment: "Dei de presente pra minha sogra e ela amou! Disse que nunca mais vai voltar pro esfregão comum. Ela usa pra limpar a pia, os espelhos e até a mesa de vidro. O melhor é não precisar colocar a mão na água suja. Produto de qualidade e entrega super rápida!",
     minutesAgo: 127,
     rating: 5,
   },
@@ -76,8 +66,6 @@ function StarRating({ rating }: { rating: number }) {
 }
 
 function ReviewCard({ review }: { review: typeof existingReviews[0] }) {
-  const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
-  
   const formatRelativeTime = (minutesAgo: number) => {
     if (minutesAgo < 60) {
       return `há ${minutesAgo} minutos`;
@@ -88,89 +76,41 @@ function ReviewCard({ review }: { review: typeof existingReviews[0] }) {
   };
 
   return (
-    <>
-      <Card className="bg-card/50 border-border/50 backdrop-blur-sm">
-        <CardContent className="p-4">
-          <div className="flex items-start gap-3 mb-3">
-            <a
-              href={review.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="shrink-0"
-            >
-              <Avatar className="w-10 h-10 ring-2 ring-pink-500/50 hover:ring-pink-500 transition-all">
-                <AvatarImage src={review.avatar} alt={review.username} />
-                <AvatarFallback>{review.username[1]?.toUpperCase()}</AvatarFallback>
-              </Avatar>
-            </a>
-            <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <a
-                  href={review.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-semibold text-sm hover:text-pink-400 transition-colors flex items-center gap-1"
-                >
-                  <Instagram className="w-3.5 h-3.5" />
-                  {review.username}
-                </a>
-                <StarRating rating={review.rating} />
-              </div>
-              <p className="text-xs text-muted-foreground">{formatRelativeTime(review.minutesAgo)}</p>
-            </div>
-          </div>
-          <p className="text-sm text-muted-foreground leading-relaxed mb-3">
-            {review.comment}
-          </p>
-          <div className="flex gap-2">
-            {review.photos.length > 0 ? (
-              review.photos.map((photo, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setSelectedPhoto(photo)}
-                  className="w-12 h-12 rounded-md overflow-hidden border border-border/50 hover:border-pink-500/50 transition-colors cursor-pointer"
-                  data-testid={`review-photo-${review.id}-${idx}`}
-                >
-                  <img
-                    src={photo}
-                    alt={`Foto ${idx + 1} da avaliação`}
-                    className="w-full h-full object-cover"
-                  />
-                </button>
-              ))
-            ) : null}
-            {Array.from({ length: 2 - review.photos.length }).map((_, idx) => (
-              <div
-                key={`empty-${idx}`}
-                className="w-12 h-12 rounded-md border border-dashed border-border/50 flex items-center justify-center"
+    <Card className="bg-card/50 border-border/50 backdrop-blur-sm">
+      <CardContent className="p-4">
+        <div className="flex items-start gap-3 mb-3">
+          <a
+            href={review.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shrink-0"
+          >
+            <Avatar className="w-10 h-10 ring-2 ring-pink-500/50 hover:ring-pink-500 transition-all">
+              <AvatarImage src={review.avatar} alt={review.username} />
+              <AvatarFallback>{review.username[1]?.toUpperCase()}</AvatarFallback>
+            </Avatar>
+          </a>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <a
+                href={review.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-sm hover:text-pink-400 transition-colors flex items-center gap-1"
               >
-                <Camera className="w-4 h-4 text-muted-foreground/50" />
-              </div>
-            ))}
+                <Instagram className="w-3.5 h-3.5" />
+                {review.username}
+              </a>
+              <StarRating rating={review.rating} />
+            </div>
+            <p className="text-xs text-muted-foreground">{formatRelativeTime(review.minutesAgo)}</p>
           </div>
-        </CardContent>
-      </Card>
-
-      <Dialog open={!!selectedPhoto} onOpenChange={() => setSelectedPhoto(null)}>
-        <DialogContent className="max-w-2xl p-0 overflow-hidden bg-background/95 backdrop-blur-sm border-border" aria-describedby={undefined}>
-          <VisuallyHidden>
-            <DialogTitle>Foto da avaliação</DialogTitle>
-          </VisuallyHidden>
-          <div className="relative">
-            <DialogClose className="absolute top-2 right-2 z-10 p-2 rounded-full bg-background/80 hover:bg-background border border-border transition-colors">
-              <X className="w-5 h-5" />
-            </DialogClose>
-            {selectedPhoto && (
-              <img
-                src={selectedPhoto}
-                alt="Foto ampliada"
-                className="w-full h-auto max-h-[80vh] object-contain"
-              />
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
-    </>
+        </div>
+        <p className="text-sm text-muted-foreground leading-relaxed">
+          {review.comment}
+        </p>
+      </CardContent>
+    </Card>
   );
 }
 
