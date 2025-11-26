@@ -21,17 +21,17 @@ import { trackPurchase } from "@/lib/metaPixel";
 
 import productImage from "@assets/esfrag1_1764195845195.png";
 import pixLogo from "@assets/logo_pix_1764041662452.png";
-import potesImage from "@assets/potes_1764192517237.png";
+import refilEsponjaImage from "@assets/refilesponja_1764197023209.png";
 
 const ORDER_BUMP_INFO = {
-  miniPotes: {
-    title: 'Kit 3 Mini Potes Herméticos',
-    price: 10.97,
-    image: potesImage,
+  refilEsponja: {
+    title: '10 Refis Esponja PVA',
+    price: 9.90,
+    image: refilEsponjaImage,
   },
-  segundaLancheira: {
-    title: 'Segundo Mini Esfregão',
-    price: 29.97,
+  doisEsfregoes: {
+    title: '2 Mini Esfregões Extras',
+    price: 19.99,
     image: productImage,
   },
 };
@@ -44,8 +44,8 @@ interface PixPaymentData {
 }
 
 interface OrderBumps {
-  miniPotes: boolean;
-  segundaLancheira: boolean;
+  refilEsponja: boolean;
+  doisEsfregoes: boolean;
 }
 
 export default function PaymentPixPage() {
@@ -56,13 +56,13 @@ export default function PaymentPixPage() {
   const [timeLeft, setTimeLeft] = useState(1200);
   const [paymentStatus, setPaymentStatus] = useState<'pending' | 'completed' | 'expired' | 'cancelled'>('pending');
   const [error, setError] = useState<string | null>(null);
-  const [orderBumps, setOrderBumps] = useState<OrderBumps>({ miniPotes: false, segundaLancheira: false });
+  const [orderBumps, setOrderBumps] = useState<OrderBumps>({ refilEsponja: false, doisEsfregoes: false });
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
 
   const basePrice = 19.97;
-  const orderBumpsTotal = (orderBumps.miniPotes ? ORDER_BUMP_INFO.miniPotes.price : 0) + 
-                          (orderBumps.segundaLancheira ? ORDER_BUMP_INFO.segundaLancheira.price : 0);
+  const orderBumpsTotal = (orderBumps.refilEsponja ? ORDER_BUMP_INFO.refilEsponja.price : 0) + 
+                          (orderBumps.doisEsfregoes ? ORDER_BUMP_INFO.doisEsfregoes.price : 0);
   const totalPrice = basePrice + orderBumpsTotal;
 
   useEffect(() => {
@@ -299,40 +299,40 @@ export default function PaymentPixPage() {
                 </div>
               </div>
 
-              {orderBumps.miniPotes && (
+              {orderBumps.refilEsponja && (
                 <div className="flex gap-3 items-center border-t border-green-500/20 pt-3">
                   <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-orange-500/20 to-amber-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
                     <img 
-                      src={ORDER_BUMP_INFO.miniPotes.image} 
-                      alt="Mini Potes" 
+                      src={ORDER_BUMP_INFO.refilEsponja.image} 
+                      alt="Refil Esponja" 
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="flex-1">
-                    <p className="font-semibold text-sm">{ORDER_BUMP_INFO.miniPotes.title}</p>
-                    <p className="text-xs text-orange-400">Brinde Especial</p>
+                    <p className="font-semibold text-sm">{ORDER_BUMP_INFO.refilEsponja.title}</p>
+                    <p className="text-xs text-orange-400">Oferta Especial</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-orange-400">+R${ORDER_BUMP_INFO.miniPotes.price.toFixed(2).replace('.', ',')}</p>
+                    <p className="font-bold text-orange-400">+R${ORDER_BUMP_INFO.refilEsponja.price.toFixed(2).replace('.', ',')}</p>
                   </div>
                 </div>
               )}
 
-              {orderBumps.segundaLancheira && (
+              {orderBumps.doisEsfregoes && (
                 <div className="flex gap-3 items-center border-t border-green-500/20 pt-3">
                   <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-pink-500/20 to-rose-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
                     <img 
-                      src={ORDER_BUMP_INFO.segundaLancheira.image} 
-                      alt="Segundo Esfregão" 
+                      src={ORDER_BUMP_INFO.doisEsfregoes.image} 
+                      alt="2 Esfregões Extras" 
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="flex-1">
-                    <p className="font-semibold text-sm">{ORDER_BUMP_INFO.segundaLancheira.title}</p>
-                    <p className="text-xs text-pink-400">Brinde Especial</p>
+                    <p className="font-semibold text-sm">{ORDER_BUMP_INFO.doisEsfregoes.title}</p>
+                    <p className="text-xs text-pink-400">Oferta 2 por 1</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-pink-400">+R${ORDER_BUMP_INFO.segundaLancheira.price.toFixed(2).replace('.', ',')}</p>
+                    <p className="font-bold text-pink-400">+R${ORDER_BUMP_INFO.doisEsfregoes.price.toFixed(2).replace('.', ',')}</p>
                   </div>
                 </div>
               )}
