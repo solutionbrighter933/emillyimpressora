@@ -41,20 +41,20 @@ import {
 
 import productImage from "@assets/esfrag1_1764195845195.png";
 import pagSeguroLogo from "@assets/ijoij_1764039262094.png";
-import potesImage from "@assets/potes_1764192517237.png";
+import refilEsponjaImage from "@assets/refilesponja_1764197023209.png";
 
 const ORDER_BUMPS = {
-  miniPotes: {
-    id: 'mini-potes',
-    title: 'Kit 3 Mini Potes Herméticos para Molhos',
-    description: 'Não coma comida seca! Mantenha o molho separado da salada ou carne e só misture na hora de comer. Evita vazamentos na bolsa.',
-    price: 10.97,
+  refilEsponja: {
+    id: 'refil-esponja',
+    title: 'Refil Extra da Esponja (Crucial)',
+    description: 'A esponja dura muito, mas não é eterna! Garanta já 10 refis extras por R$ 9,90 e não pague frete depois.',
+    price: 9.90,
   },
-  segundaLancheira: {
-    id: 'segundo-esfregao',
-    title: 'Presenteie alguém! Leve um segundo Mini Esfregão',
-    description: 'Aproveite essa oferta exclusiva e presenteie alguém especial! Um para cada cômodo.',
-    price: 29.97,
+  doisEsfregoes: {
+    id: 'dois-esfregoes',
+    title: 'Leve mais 2 Mini Esfregões por R$19,99!',
+    description: 'EXATAMENTE ISSO MESMO! Dois pelo preço de UM! Não misture a sujeira! Tenha um Mop exclusivo para cada coisa: Banheiro, Cozinha, Carro...',
+    price: 19.99,
   },
 };
 
@@ -80,14 +80,14 @@ export default function CheckoutPage() {
   const [, navigate] = useLocation();
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "card">("pix");
   const [orderBumps, setOrderBumps] = useState({
-    miniPotes: false,
-    segundaLancheira: false,
+    refilEsponja: false,
+    doisEsfregoes: false,
   });
 
   const basePrice = paymentMethod === 'pix' ? 19.97 : 27.46;
   const orderBumpsTotal = 
-    (orderBumps.miniPotes ? ORDER_BUMPS.miniPotes.price : 0) +
-    (orderBumps.segundaLancheira ? ORDER_BUMPS.segundaLancheira.price : 0);
+    (orderBumps.refilEsponja ? ORDER_BUMPS.refilEsponja.price : 0) +
+    (orderBumps.doisEsfregoes ? ORDER_BUMPS.doisEsfregoes.price : 0);
   const totalPrice = basePrice + orderBumpsTotal;
 
   useEffect(() => {
@@ -410,30 +410,30 @@ export default function CheckoutPage() {
                   <CardHeader className="pb-2">
                     <CardTitle className="flex items-center gap-2 text-base sm:text-lg text-orange-400">
                       <Gift className="w-5 h-5 flex-shrink-0" />
-                      Brindes Especiais
+                      Ofertas Especiais
                     </CardTitle>
                     <p className="text-xs text-muted-foreground">Adicione ao seu pedido com desconto exclusivo!</p>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <label
                       className={`relative flex flex-col rounded-lg border-2 p-3 cursor-pointer transition-all ${
-                        orderBumps.miniPotes
+                        orderBumps.refilEsponja
                           ? "border-orange-500 bg-orange-500/10"
                           : "border-border hover:border-orange-500/50"
                       }`}
-                      data-testid="orderbump-minipotes"
+                      data-testid="orderbump-refil-esponja"
                     >
                       <div className="flex items-start gap-3 w-full mb-3">
                         <Checkbox
-                          checked={orderBumps.miniPotes}
+                          checked={orderBumps.refilEsponja}
                           onCheckedChange={(checked) => 
-                            setOrderBumps(prev => ({ ...prev, miniPotes: checked as boolean }))
+                            setOrderBumps(prev => ({ ...prev, refilEsponja: checked as boolean }))
                           }
                           className="mt-1 border-orange-500 data-[state=checked]:bg-orange-500"
                         />
                         <img 
-                          src={potesImage} 
-                          alt="Kit Mini Potes" 
+                          src={refilEsponjaImage} 
+                          alt="Refil Esponja PVA" 
                           className="w-full max-w-[200px] h-auto object-cover rounded-lg mx-auto"
                         />
                       </div>
@@ -441,17 +441,20 @@ export default function CheckoutPage() {
                         <div className="flex flex-wrap items-center gap-2 mb-1">
                           <Plus className="w-4 h-4 text-orange-400 flex-shrink-0" />
                           <span className="font-semibold text-sm">
-                            {ORDER_BUMPS.miniPotes.title}
+                            {ORDER_BUMPS.refilEsponja.title}
                           </span>
+                          <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/50 text-xs">
+                            SEM FRETE
+                          </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground mb-2">
-                          {ORDER_BUMPS.miniPotes.description}
+                          {ORDER_BUMPS.refilEsponja.description}
                         </p>
                         <p className="text-lg font-bold text-orange-400">
-                          +R${ORDER_BUMPS.miniPotes.price.toFixed(2).replace('.', ',')}
+                          +R${ORDER_BUMPS.refilEsponja.price.toFixed(2).replace('.', ',')}
                         </p>
                       </div>
-                      {orderBumps.miniPotes && (
+                      {orderBumps.refilEsponja && (
                         <div className="absolute top-2 right-2">
                           <Check className="w-4 h-4 text-orange-400" />
                         </div>
@@ -460,17 +463,17 @@ export default function CheckoutPage() {
 
                     <label
                       className={`relative flex flex-col rounded-lg border-2 p-3 cursor-pointer transition-all ${
-                        orderBumps.segundaLancheira
+                        orderBumps.doisEsfregoes
                           ? "border-pink-500 bg-pink-500/10"
                           : "border-border hover:border-pink-500/50"
                       }`}
-                      data-testid="orderbump-segundalancheira"
+                      data-testid="orderbump-dois-esfregoes"
                     >
                       <div className="flex items-start gap-3 w-full mb-3">
                         <Checkbox
-                          checked={orderBumps.segundaLancheira}
+                          checked={orderBumps.doisEsfregoes}
                           onCheckedChange={(checked) => 
-                            setOrderBumps(prev => ({ ...prev, segundaLancheira: checked as boolean }))
+                            setOrderBumps(prev => ({ ...prev, doisEsfregoes: checked as boolean }))
                           }
                           className="mt-1 border-pink-500 data-[state=checked]:bg-pink-500"
                         />
@@ -484,20 +487,20 @@ export default function CheckoutPage() {
                         <div className="flex flex-wrap items-center gap-2 mb-1">
                           <Gift className="w-4 h-4 text-pink-400 flex-shrink-0" />
                           <span className="font-semibold text-sm">
-                            {ORDER_BUMPS.segundaLancheira.title}
+                            {ORDER_BUMPS.doisEsfregoes.title}
                           </span>
                           <Badge className="bg-pink-500/20 text-pink-400 border-pink-500/50 text-xs">
-                            OFERTA
+                            2 POR 1
                           </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground mb-2">
-                          {ORDER_BUMPS.segundaLancheira.description}
+                          {ORDER_BUMPS.doisEsfregoes.description}
                         </p>
                         <p className="text-lg font-bold text-pink-400">
-                          +R${ORDER_BUMPS.segundaLancheira.price.toFixed(2).replace('.', ',')}
+                          +R${ORDER_BUMPS.doisEsfregoes.price.toFixed(2).replace('.', ',')}
                         </p>
                       </div>
-                      {orderBumps.segundaLancheira && (
+                      {orderBumps.doisEsfregoes && (
                         <div className="absolute top-2 right-2">
                           <Check className="w-4 h-4 text-pink-400" />
                         </div>
@@ -570,19 +573,19 @@ export default function CheckoutPage() {
                       R${basePrice.toFixed(2).replace('.', ',')}
                     </span>
                   </div>
-                  {orderBumps.miniPotes && (
+                  {orderBumps.refilEsponja && (
                     <div className="flex justify-between text-sm gap-2">
-                      <span className="text-orange-400">+ Kit Mini Potes</span>
+                      <span className="text-orange-400">+ 10 Refis Esponja</span>
                       <span className="text-orange-400">
-                        R${ORDER_BUMPS.miniPotes.price.toFixed(2).replace('.', ',')}
+                        R${ORDER_BUMPS.refilEsponja.price.toFixed(2).replace('.', ',')}
                       </span>
                     </div>
                   )}
-                  {orderBumps.segundaLancheira && (
+                  {orderBumps.doisEsfregoes && (
                     <div className="flex justify-between text-sm gap-2">
-                      <span className="text-pink-400">+ 2º Esfregão</span>
+                      <span className="text-pink-400">+ 2 Esfregões</span>
                       <span className="text-pink-400">
-                        R${ORDER_BUMPS.segundaLancheira.price.toFixed(2).replace('.', ',')}
+                        R${ORDER_BUMPS.doisEsfregoes.price.toFixed(2).replace('.', ',')}
                       </span>
                     </div>
                   )}
