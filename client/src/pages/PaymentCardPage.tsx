@@ -23,6 +23,25 @@ import { apiRequest } from "@/lib/queryClient";
 import { trackPurchase } from "@/lib/metaPixel";
 
 import productImage from "@assets/lancheira_1764031985613.png";
+import potesImage from "@assets/potes_1764192517237.png";
+
+const ORDER_BUMP_INFO = {
+  miniPotes: {
+    title: 'Kit 3 Mini Potes Herméticos',
+    price: 10.97,
+    image: potesImage,
+  },
+  segundaLancheira: {
+    title: 'Segunda Lancheira Elétrica',
+    price: 29.97,
+    image: productImage,
+  },
+};
+
+interface OrderBumps {
+  miniPotes: boolean;
+  segundaLancheira: boolean;
+}
 
 function CheckoutForm({ clientSecret }: { clientSecret: string }) {
   const stripe = useStripe();
@@ -122,7 +141,20 @@ export default function PaymentCardPage() {
   const [stripePromise, setStripePromise] = useState<Promise<any> | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [address, setAddress] = useState<any>(null);
+  const [orderBumps, setOrderBumps] = useState<OrderBumps>({ miniPotes: false, segundaLancheira: false });
   const { toast } = useToast();
+
+  const basePrice = 48.24;
+  const orderBumpsTotal = (orderBumps.miniPotes ? ORDER_BUMP_INFO.miniPotes.price : 0) + 
+                          (orderBumps.segundaLancheira ? ORDER_BUMP_INFO.segundaLancheira.price : 0);
+  const totalPrice = basePrice + orderBumpsTotal;
+
+  useEffect(() => {
+    const orderBumpsStr = sessionStorage.getItem('checkoutOrderBumps');
+    if (orderBumpsStr) {
+      setOrderBumps(JSON.parse(orderBumpsStr));
+    }
+  }, []);
 
   useEffect(() => {
     const totalStr = sessionStorage.getItem('checkoutTotal');
@@ -212,10 +244,12 @@ export default function PaymentCardPage() {
         </motion.div>
 
         <div className="space-y-4">
-          <Card className="mb-4">
-            <CardContent className="pt-4">
+          <Card className="mb-4 border-purple-500/30 bg-purple-500/5">
+            <CardContent className="pt-4 space-y-3">
+              <p className="text-sm font-semibold text-purple-400 mb-2">Resumo do Pedido</p>
+              
               <div className="flex gap-3 items-center">
-                <div className="w-14 h-14 rounded-lg bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
                   <img 
                     src={productImage} 
                     alt="XIAOMI" 
@@ -223,11 +257,56 @@ export default function PaymentCardPage() {
                   />
                 </div>
                 <div className="flex-1">
-                  <p className="font-semibold">XIAOMI - Marmita Elétrica</p>
+                  <p className="font-semibold text-sm">XIAOMI - Marmita Elétrica</p>
                   <p className="text-xs text-muted-foreground">Lancheira Elétrica Aquecida</p>
                 </div>
                 <div className="text-right">
-                  <p className="text-xl font-bold text-purple-400">R$48,24</p>
+                  <p className="font-bold text-purple-400">R$48,24</p>
+                </div>
+              </div>
+
+              {orderBumps.miniPotes && (
+                <div className="flex gap-3 items-center border-t border-purple-500/20 pt-3">
+                  <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-orange-500/20 to-amber-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    <img 
+                      src={ORDER_BUMP_INFO.miniPotes.image} 
+                      alt="Mini Potes" 
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-semibold text-sm">{ORDER_BUMP_INFO.miniPotes.title}</p>
+                    <p className="text-xs text-orange-400">Brinde Especial</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-orange-400">+R${ORDER_BUMP_INFO.miniPotes.price.toFixed(2).replace('.', ',')}</p>
+                  </div>
+                </div>
+              )}
+
+              {orderBumps.segundaLancheira && (
+                <div className="flex gap-3 items-center border-t border-purple-500/20 pt-3">
+                  <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-pink-500/20 to-rose-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                    <img 
+                      src={ORDER_BUMP_INFO.segundaLancheira.image} 
+                      alt="Segunda Lancheira" 
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-semibold text-sm">{ORDER_BUMP_INFO.segundaLancheira.title}</p>
+                    <p className="text-xs text-pink-400">Brinde Especial</p>
+                  </div>
+                  <div className="text-right">
+                    <p className="font-bold text-pink-400">+R${ORDER_BUMP_INFO.segundaLancheira.price.toFixed(2).replace('.', ',')}</p>
+                  </div>
+                </div>
+              )}
+
+              <div className="border-t border-purple-500/30 pt-3 flex justify-between items-center">
+                <p className="font-bold">Total</p>
+                <div className="text-right">
+                  <p className="text-xl font-bold text-purple-400">R${totalPrice.toFixed(2).replace('.', ',')}</p>
                   <p className="text-xs text-muted-foreground line-through">R$158,76</p>
                 </div>
               </div>
