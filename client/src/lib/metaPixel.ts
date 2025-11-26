@@ -54,7 +54,7 @@ export const trackAddPaymentInfo = (paymentMethod: string) => {
   }
 };
 
-export const trackPurchase = (value: number, contentId: string = 'xiaomi_marmita', contentName: string = 'XIAOMI - Marmita Elétrica') => {
+export const trackPurchase = (value: number, contentId: string = 'mini_esfregao', contentName: string = 'Mini Esfregão Portátil High Tech') => {
   if (typeof window !== 'undefined' && window.fbq) {
     window.fbq('track', 'Purchase', {
       value: value,
@@ -63,6 +63,20 @@ export const trackPurchase = (value: number, contentId: string = 'xiaomi_marmita
       content_name: contentName,
       content_type: 'product',
       num_items: 1,
+    });
+  }
+};
+
+export const trackUpsellPurchase = (value: number, contentId: string, contentName: string) => {
+  if (typeof window !== 'undefined' && window.fbq) {
+    window.fbq('track', 'Purchase', {
+      value: value,
+      currency: 'BRL',
+      content_ids: [contentId],
+      content_name: contentName,
+      content_type: 'product',
+      num_items: 1,
+      order_type: 'upsell',
     });
   }
 };

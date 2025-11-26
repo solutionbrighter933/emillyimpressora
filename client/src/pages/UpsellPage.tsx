@@ -20,6 +20,7 @@ import {
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { trackUpsellPurchase } from "@/lib/metaPixel";
 
 import roboImage1 from "@assets/roboquelimpa_1764197663142.png";
 import roboImage2 from "@assets/roboquelimpafoto2_1764197663142.png";
@@ -73,6 +74,9 @@ export default function UpsellPage() {
             if (pollingRef.current) {
               clearInterval(pollingRef.current);
             }
+            
+            trackUpsellPurchase(UPSELL_PRODUCT.price, UPSELL_PRODUCT.id, UPSELL_PRODUCT.title);
+            
             toast({
               title: "Pagamento confirmado!",
               description: "Robô Aspirador adicionado ao seu pedido.",
@@ -157,9 +161,46 @@ export default function UpsellPage() {
     }
   };
 
-  const handlePixPaid = () => {
-    sessionStorage.setItem('upsellPaid', 'true');
-    navigate('/obrigado');
+  const [isVerifying, setIsVerifying] = useState(false);
+
+  const handlePixPaid = async () => {
+    if (!pixData) return;
+    
+    setIsVerifying(true);
+    try {
+      const response = await fetch(`/api/pix/status/${pixData.paymentId}`);
+      const data = await response.json();
+      
+      if (data.success && data.status === 'completed') {
+        trackUpsellPurchase(UPSELL_PRODUCT.price, UPSELL_PRODUCT.id, UPSELL_PRODUCT.title);
+        
+        sessionStorage.setItem('upsellPaid', 'true');
+        sessionStorage.setItem('upsellAccepted', 'true');
+        sessionStorage.setItem('upsellProduct', JSON.stringify(UPSELL_PRODUCT));
+        
+        toast({
+          title: "Pagamento confirmado!",
+          description: "Robô Aspirador adicionado ao seu pedido.",
+        });
+        
+        navigate('/obrigado');
+      } else {
+        toast({
+          title: "Pagamento ainda não confirmado",
+          description: "Aguarde alguns instantes e tente novamente.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error('Error verifying payment:', error);
+      toast({
+        title: "Erro ao verificar pagamento",
+        description: "Tente novamente em alguns segundos.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsVerifying(false);
+    }
   };
 
   const nextImage = () => {
@@ -226,12 +267,20 @@ export default function UpsellPage() {
                 onClick={handlePixPaid}
                 className="w-full gradient-bg glow-effect text-white font-bold"
                 data-testid="button-confirm-upsell"
+                disabled={isVerifying}
               >
-                Já paguei o PIX
+                {isVerifying ? (
+                  <>
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    Verificando pagamento...
+                  </>
+                ) : (
+                  'Já paguei o PIX'
+                )}
               </Button>
 
               <p className="text-xs text-center text-muted-foreground">
-                Após o pagamento, clique em "Já paguei" para continuar.
+                Após o pagamento, clique em "Já paguei" para verificar.
               </p>
             </CardContent>
           </Card>
