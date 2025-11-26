@@ -19,7 +19,7 @@ export default function EmillyChat() {
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content: "Oiii! Sou a Emilly! Tô aqui pra te ajudar com qualquer dúvida sobre a Marmita Elétrica XIAOMI! Me conta, o que você quer saber?"
+      content: "Oiii! Sou a Emilly! Tô aqui pra te ajudar com qualquer dúvida sobre o Mini Esfregão Portátil! Me conta, o que você quer saber?"
     }
   ]);
   const [input, setInput] = useState("");
