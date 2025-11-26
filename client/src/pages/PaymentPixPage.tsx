@@ -82,9 +82,6 @@ export default function PaymentPixPage() {
 
   useEffect(() => {
     generatePix();
-    const totalStr = sessionStorage.getItem('checkoutTotal');
-    const total = totalStr ? parseFloat(totalStr) : 39.87;
-    trackPurchase(total);
   }, []);
 
   useEffect(() => {
@@ -102,6 +99,13 @@ export default function PaymentPixPage() {
     }
   }, [pixData, timeLeft, paymentStatus]);
 
+  const confirmPayment = () => {
+    const totalStr = sessionStorage.getItem('checkoutTotal');
+    const total = totalStr ? parseFloat(totalStr) : 39.87;
+    trackPurchase(total);
+    sessionStorage.setItem('mainPurchaseConfirmed', 'true');
+  };
+
   useEffect(() => {
     if (pixData && paymentStatus === 'pending') {
       pollingRef.current = setInterval(async () => {
@@ -114,11 +118,11 @@ export default function PaymentPixPage() {
             if (pollingRef.current) {
               clearInterval(pollingRef.current);
             }
+            confirmPayment();
             toast({
               title: "Pagamento confirmado!",
               description: "Seu pedido foi processado com sucesso.",
             });
-            sessionStorage.setItem('mainPurchaseConfirmed', 'true');
             setTimeout(() => {
               navigate('/oferta/garrafa');
             }, 2000);
@@ -141,6 +145,8 @@ export default function PaymentPixPage() {
     }
   }, [pixData, paymentStatus, navigate, toast]);
 
+  const [isCheckingPayment, setIsCheckingPayment] = useState(false);
+
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -156,6 +162,53 @@ export default function PaymentPixPage() {
         description: "Cole no app do seu banco para pagar.",
       });
       setTimeout(() => setPixCopied(false), 3000);
+    }
+  };
+
+  const handleCheckPayment = async () => {
+    if (!pixData) return;
+    
+    setIsCheckingPayment(true);
+    try {
+      const response = await fetch(`/api/pix/status/${pixData.paymentId}`);
+      const data = await response.json();
+      
+      if (data.success && data.status === 'completed') {
+        setPaymentStatus('completed');
+        if (pollingRef.current) {
+          clearInterval(pollingRef.current);
+        }
+        confirmPayment();
+        toast({
+          title: "Pagamento confirmado!",
+          description: "Seu pedido foi processado com sucesso.",
+        });
+        setTimeout(() => {
+          navigate('/oferta/garrafa');
+        }, 2000);
+      } else if (data.status === 'expired' || data.status === 'cancelled') {
+        setPaymentStatus(data.status);
+        toast({
+          title: "Pagamento não encontrado",
+          description: data.status === 'expired' ? "O PIX expirou. Gere um novo código." : "O pagamento foi cancelado.",
+          variant: "destructive",
+        });
+      } else {
+        toast({
+          title: "Aguardando pagamento",
+          description: "Ainda não identificamos seu pagamento. Tente novamente em alguns instantes.",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      console.error('Error checking payment status:', error);
+      toast({
+        title: "Erro ao verificar",
+        description: "Não foi possível verificar o pagamento. Tente novamente.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsCheckingPayment(false);
     }
   };
 
@@ -291,6 +344,25 @@ export default function PaymentPixPage() {
                         <p>2. Escolha pagar com PIX Copia e Cola</p>
                         <p>3. Cole o código e confirme o pagamento</p>
                       </div>
+
+                      <Button
+                        className="w-full bg-purple-600 hover:bg-purple-700 text-white"
+                        onClick={handleCheckPayment}
+                        disabled={isCheckingPayment}
+                        data-testid="button-check-payment"
+                      >
+                        {isCheckingPayment ? (
+                          <>
+                            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                            Verificando...
+                          </>
+                        ) : (
+                          <>
+                            <Check className="w-4 h-4 mr-2" />
+                            Já Paguei
+                          </>
+                        )}
+                      </Button>
 
                       <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground">
                         <Loader2 className="w-3 h-3 animate-spin" />
