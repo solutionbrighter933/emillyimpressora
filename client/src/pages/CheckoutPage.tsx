@@ -41,6 +41,7 @@ import {
 
 import productImage from "@assets/lancheira_1764031985613.png";
 import pagSeguroLogo from "@assets/ijoij_1764039262094.png";
+import potesImage from "@assets/potes_1764192517237.png";
 
 const ORDER_BUMPS = {
   miniPotes: {
@@ -409,7 +410,7 @@ export default function CheckoutPage() {
                   <CardHeader className="pb-2">
                     <CardTitle className="flex items-center gap-2 text-base sm:text-lg text-orange-400">
                       <Gift className="w-5 h-5 flex-shrink-0" />
-                      Ofertas Especiais
+                      Brindes Especiais
                     </CardTitle>
                     <p className="text-xs text-muted-foreground">Adicione ao seu pedido com desconto exclusivo!</p>
                   </CardHeader>
@@ -429,6 +430,11 @@ export default function CheckoutPage() {
                             setOrderBumps(prev => ({ ...prev, miniPotes: checked as boolean }))
                           }
                           className="mt-1 border-orange-500 data-[state=checked]:bg-orange-500"
+                        />
+                        <img 
+                          src={potesImage} 
+                          alt="Kit Mini Potes" 
+                          className="w-16 h-16 object-cover rounded-lg flex-shrink-0"
                         />
                         <div className="flex-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2 mb-1">
@@ -469,6 +475,11 @@ export default function CheckoutPage() {
                             setOrderBumps(prev => ({ ...prev, segundaLancheira: checked as boolean }))
                           }
                           className="mt-1 border-pink-500 data-[state=checked]:bg-pink-500"
+                        />
+                        <img 
+                          src={productImage} 
+                          alt="Lancheira Elétrica XIAOMI" 
+                          className="w-16 h-16 object-cover rounded-lg flex-shrink-0"
                         />
                         <div className="flex-1 min-w-0">
                           <div className="flex flex-wrap items-center gap-2 mb-1">
