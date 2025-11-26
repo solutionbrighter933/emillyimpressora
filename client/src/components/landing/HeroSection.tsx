@@ -13,10 +13,10 @@ import productImage4 from "@assets/lancheira4_1764031985607.png";
 import usaFlagImage from "@assets/kimklmk_1764047191187.webp";
 
 const productImages = [
-  { src: productImage1, alt: "Marmita Elétrica - Kit Completo" },
-  { src: productImage2, alt: "Marmita Elétrica - Aquecimento" },
-  { src: productImage3, alt: "Marmita Elétrica - Power Bank" },
-  { src: productImage4, alt: "Marmita Elétrica - Fácil Limpeza" },
+  { src: productImage1, alt: "Mini Esfregão Portátil - Vista Frontal" },
+  { src: productImage2, alt: "Mini Esfregão Portátil - Sistema Squeeze" },
+  { src: productImage3, alt: "Mini Esfregão Portátil - Limpeza de Vidros" },
+  { src: productImage4, alt: "Mini Esfregão Portátil - Compacto" },
 ];
 
 export default function HeroSection() {
@@ -163,10 +163,10 @@ export default function HeroSection() {
       >
         <h2 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight">
           <span className="bg-gradient-to-r from-purple-400 via-pink-500 to-orange-400 bg-clip-text text-transparent drop-shadow-sm">
-            Lancheira elétrica aquecida sem fio
+            Mini Esfregão Portátil
           </span>
           <br />
-          <span className="text-2xl sm:text-3xl md:text-4xl bg-gradient-to-r from-orange-300 via-yellow-200 to-orange-300 bg-clip-text text-transparent font-extrabold tracking-wide uppercase">XIAOMI</span>
+          <span className="text-2xl sm:text-3xl md:text-4xl bg-gradient-to-r from-orange-300 via-yellow-200 to-orange-300 bg-clip-text text-transparent font-extrabold tracking-wide uppercase">HIGH TECH</span>
         </h2>
       </motion.div>
       <motion.div

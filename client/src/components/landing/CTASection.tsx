@@ -110,7 +110,7 @@ export default function CTASection() {
           </h2>
 
           <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            Transforme suas refeições com a marmita elétrica mais tecnológica do mercado
+            A ferramenta definitiva para quem quer agilidade e higiene na limpeza do dia a dia
           </p>
 
           <div className="flex flex-col items-center gap-4 mb-10">

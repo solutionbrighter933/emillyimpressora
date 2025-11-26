@@ -1,13 +1,13 @@
 import { motion } from "framer-motion";
-import { Battery, Clock, Shield, Rocket, Package, Zap } from "lucide-react";
+import { Droplets, Sparkles, GlassWater, Minimize2, Package } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 
 const features = [
   {
-    icon: Battery,
-    title: "O Fim das Tomadas (100% Wireless)",
-    description: "Bateria recarregável de 16.000 mAh. Ela não só esquenta sua comida por 90 minutos, como serve de Power Bank para carregar seu celular. Você se alimenta e seu negócio não para.",
-    color: "from-green-400 to-emerald-500",
+    icon: Droplets,
+    title: "Mãos Sempre Secas",
+    description: "O sistema de auto-torção (squeeze) espreme a esponja completamente com um único movimento. Você nunca mais toca na água suja.",
+    color: "from-blue-400 to-cyan-500",
     animation: {
       animate: { 
         rotate: [0, 10, -10, 0],
@@ -17,22 +17,23 @@ const features = [
     }
   },
   {
-    icon: Clock,
-    title: "Inteligência Automática (Timer)",
-    description: "Você não serve a marmita, ela serve você. Programe o horário e, quando a fome bater, a comida estará fervendo. Sem espera.",
+    icon: Sparkles,
+    title: "Absorção de Elite",
+    description: "A cabeça em esponja PVA ou Microfibra suga líquidos derramados instantaneamente, sem deixar rastros ou fiapos.",
     color: "from-purple-400 to-violet-500",
     animation: {
       animate: { 
-        rotate: [0, 360]
+        scale: [1, 1.2, 1],
+        opacity: [1, 0.8, 1]
       },
-      transition: { duration: 8, repeat: Infinity, ease: "linear" }
+      transition: { duration: 2, repeat: Infinity, ease: "easeInOut" }
     }
   },
   {
-    icon: Shield,
-    title: "Blindada e Segura",
-    description: "Vedação de silicone à prova de vazamentos. Jogue na mala e esqueça. Aço inoxidável de grau alimentício, fácil de limpar (lava-louças) e zero gosto de plástico.",
-    color: "from-blue-400 to-cyan-500",
+    icon: GlassWater,
+    title: "Vidros Cristalinos",
+    description: "Esqueça o jornal e o limpa-vidros. Ele limpa espelhos, box de banheiro e janelas de carro sem deixar marcas.",
+    color: "from-green-400 to-emerald-500",
     animation: {
       animate: { 
         scale: [1, 1.15, 1],
@@ -42,9 +43,9 @@ const features = [
     }
   },
   {
-    icon: Rocket,
-    title: "Capacidade de Respeito",
-    description: "1 Litro de espaço. Cabe a refeição de quem trabalha pesado.",
+    icon: Minimize2,
+    title: "Compacto e Ninja",
+    description: "Dobrável e leve, ele cabe na gaveta, no porta-luvas ou pendurado num ganchinho discreto.",
     color: "from-orange-400 to-red-500",
     animation: {
       animate: { 
@@ -75,7 +76,7 @@ export default function FeaturesSection() {
           className="text-center mb-8"
         >
           <span className="inline-block px-4 py-1 rounded-full text-sm font-medium gradient-bg text-white mb-4">
-            A ELITE DA PRATICIDADE
+            LIMPEZA DE ELITE
           </span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-6">
             <span className="gradient-text">Por que isso é</span>{" "}
@@ -155,12 +156,11 @@ export default function FeaturesSection() {
                 </div>
                 <div className="text-center sm:text-left flex-1">
                   <h3 className="text-2xl sm:text-3xl font-bold mb-3 gradient-text">
-                    O PACOTE COMPLETO
+                    SUA MÃO DIREITA NA LIMPEZA
                   </h3>
                   <p className="text-muted-foreground text-base sm:text-lg leading-relaxed">
-                    Vem com <span className="text-foreground font-semibold">bolsa térmica de transporte</span>,{" "}
-                    <span className="text-foreground font-semibold">talheres</span> e a certeza de que você{" "}
-                    <span className="gradient-text font-bold">nunca mais vai comer comida fria na vida</span>.
+                    Chega de torcer pano encardido e ficar com cheiro de produto químico na mão. Passou, limpou, puxou a alavanca, secou.{" "}
+                    <span className="gradient-text font-bold">Simples assim</span>.
                   </p>
                 </div>
               </div>

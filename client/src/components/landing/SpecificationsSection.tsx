@@ -1,13 +1,13 @@
 import { motion } from "framer-motion";
-import { Box, Ruler, Weight, Plug, Timer, Droplets } from "lucide-react";
+import { Settings, Ruler, Weight, Layers, Grip, Wind } from "lucide-react";
 
 const specifications = [
-  { icon: Box, label: "Capacidade", value: "1 Litro", subtext: "Porção generosa" },
-  { icon: Ruler, label: "Dimensões", value: "24 x 18 x 11 cm", subtext: "Compacto" },
-  { icon: Weight, label: "Peso", value: "500g", subtext: "Ultra leve" },
-  { icon: Plug, label: "Voltagem", value: "110V / 220V", subtext: "Bivolt" },
-  { icon: Timer, label: "Aquecimento", value: "1 minuto", subtext: "Instantâneo" },
-  { icon: Droplets, label: "Material", value: "Inox + PP", subtext: "Livre de BPA" },
+  { icon: Settings, label: "Mecanismo", value: "Push-Pull", subtext: "Auto-torção" },
+  { icon: Layers, label: "Corpo", value: "Plástico ABS", subtext: "Alta Resistência" },
+  { icon: Grip, label: "Cabeça", value: "Esponja PVA", subtext: "Ecológica" },
+  { icon: Ruler, label: "Altura", value: "29,5 cm", subtext: "Cabo estendido" },
+  { icon: Weight, label: "Peso", value: "~150g", subtext: "Ultraleve" },
+  { icon: Wind, label: "Bônus", value: "Furo p/ pendurar", subtext: "Seca ventilando" },
 ];
 
 export default function SpecificationsSection() {

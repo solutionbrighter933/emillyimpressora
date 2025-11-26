@@ -1,29 +1,29 @@
 import { motion } from "framer-motion";
-import { Briefcase, Car, GraduationCap, Dumbbell } from "lucide-react";
+import { Bath, ChefHat, GlassWater, Car } from "lucide-react";
 
 const benefits = [
   {
-    icon: Briefcase,
-    title: "No Trabalho",
-    description: "Almoço quentinho na hora que você quiser, sem depender de restaurantes ou micro-ondas.",
+    icon: Bath,
+    title: "Box de Banheiro",
+    description: "Adeus marcas de água! Limpe o box, espelhos e azulejos em segundos, deixando tudo cristalino.",
     gradient: "from-purple-500/20 to-pink-500/20",
   },
   {
-    icon: Car,
-    title: "Em Viagens",
-    description: "Conecte no carro ou em qualquer tomada. Perfeito para viagens longas e roadtrips.",
+    icon: ChefHat,
+    title: "Cozinha",
+    description: "Pias, bancadas de pedra e superfícies. Passou, limpou, secou. Sem esforço.",
     gradient: "from-pink-500/20 to-orange-500/20",
   },
   {
-    icon: GraduationCap,
-    title: "Na Faculdade",
-    description: "Economize dinheiro e coma melhor. Leve sua comida caseira para qualquer lugar.",
+    icon: GlassWater,
+    title: "Mesas e Janelas",
+    description: "Mesas de vidro e janelas sem marcas. Esqueça o jornal e o limpa-vidros tradicional.",
     gradient: "from-orange-500/20 to-yellow-500/20",
   },
   {
-    icon: Dumbbell,
-    title: "Na Academia",
-    description: "Refeição pós-treino preparada e aquecida na hora. Nutrição na medida certa.",
+    icon: Car,
+    title: "No Carro",
+    description: "Painel e vidros do carro impecáveis. Compacto o suficiente para caber no porta-luvas.",
     gradient: "from-yellow-500/20 to-purple-500/20",
   },
 ];
@@ -44,10 +44,10 @@ export default function BenefitsSection() {
           className="text-center mb-16"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
-            Use <span className="gradient-text">Onde Quiser</span>
+            Onde Ele <span className="gradient-text">Brilha</span>
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Versatilidade para acompanhar sua rotina em qualquer situação
+            A ferramenta definitiva para limpeza rápida em qualquer ambiente
           </p>
         </motion.div>
 
