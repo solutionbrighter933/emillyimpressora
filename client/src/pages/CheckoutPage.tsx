@@ -416,14 +416,14 @@ export default function CheckoutPage() {
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <label
-                      className={`relative flex rounded-lg border-2 p-3 cursor-pointer transition-all ${
+                      className={`relative flex flex-col rounded-lg border-2 p-3 cursor-pointer transition-all ${
                         orderBumps.miniPotes
                           ? "border-orange-500 bg-orange-500/10"
                           : "border-border hover:border-orange-500/50"
                       }`}
                       data-testid="orderbump-minipotes"
                     >
-                      <div className="flex items-start gap-3 w-full">
+                      <div className="flex items-start gap-3 w-full mb-3">
                         <Checkbox
                           checked={orderBumps.miniPotes}
                           onCheckedChange={(checked) => 
@@ -434,24 +434,22 @@ export default function CheckoutPage() {
                         <img 
                           src={potesImage} 
                           alt="Kit Mini Potes" 
-                          className="w-16 h-16 object-cover rounded-lg flex-shrink-0"
+                          className="w-full max-w-[200px] h-auto object-cover rounded-lg mx-auto"
                         />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex flex-wrap items-center gap-2 mb-1">
-                            <Plus className="w-4 h-4 text-orange-400 flex-shrink-0" />
-                            <span className="font-semibold text-sm">
-                              {ORDER_BUMPS.miniPotes.title}
-                            </span>
-                          </div>
-                          <p className="text-xs text-muted-foreground">
-                            {ORDER_BUMPS.miniPotes.description}
-                          </p>
+                      </div>
+                      <div className="pl-7">
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <Plus className="w-4 h-4 text-orange-400 flex-shrink-0" />
+                          <span className="font-semibold text-sm">
+                            {ORDER_BUMPS.miniPotes.title}
+                          </span>
                         </div>
-                        <div className="text-right flex-shrink-0">
-                          <p className="text-lg font-bold text-orange-400">
-                            +R${ORDER_BUMPS.miniPotes.price.toFixed(2).replace('.', ',')}
-                          </p>
-                        </div>
+                        <p className="text-xs text-muted-foreground mb-2">
+                          {ORDER_BUMPS.miniPotes.description}
+                        </p>
+                        <p className="text-lg font-bold text-orange-400">
+                          +R${ORDER_BUMPS.miniPotes.price.toFixed(2).replace('.', ',')}
+                        </p>
                       </div>
                       {orderBumps.miniPotes && (
                         <div className="absolute top-2 right-2">
@@ -461,14 +459,14 @@ export default function CheckoutPage() {
                     </label>
 
                     <label
-                      className={`relative flex rounded-lg border-2 p-3 cursor-pointer transition-all ${
+                      className={`relative flex flex-col rounded-lg border-2 p-3 cursor-pointer transition-all ${
                         orderBumps.segundaLancheira
                           ? "border-pink-500 bg-pink-500/10"
                           : "border-border hover:border-pink-500/50"
                       }`}
                       data-testid="orderbump-segundalancheira"
                     >
-                      <div className="flex items-start gap-3 w-full">
+                      <div className="flex items-start gap-3 w-full mb-3">
                         <Checkbox
                           checked={orderBumps.segundaLancheira}
                           onCheckedChange={(checked) => 
@@ -479,27 +477,25 @@ export default function CheckoutPage() {
                         <img 
                           src={productImage} 
                           alt="Lancheira Elétrica XIAOMI" 
-                          className="w-16 h-16 object-cover rounded-lg flex-shrink-0"
+                          className="w-full max-w-[200px] h-auto object-cover rounded-lg mx-auto"
                         />
-                        <div className="flex-1 min-w-0">
-                          <div className="flex flex-wrap items-center gap-2 mb-1">
-                            <Gift className="w-4 h-4 text-pink-400 flex-shrink-0" />
-                            <span className="font-semibold text-sm">
-                              {ORDER_BUMPS.segundaLancheira.title}
-                            </span>
-                            <Badge className="bg-pink-500/20 text-pink-400 border-pink-500/50 text-xs">
-                              OFERTA
-                            </Badge>
-                          </div>
-                          <p className="text-xs text-muted-foreground">
-                            {ORDER_BUMPS.segundaLancheira.description}
-                          </p>
+                      </div>
+                      <div className="pl-7">
+                        <div className="flex flex-wrap items-center gap-2 mb-1">
+                          <Gift className="w-4 h-4 text-pink-400 flex-shrink-0" />
+                          <span className="font-semibold text-sm">
+                            {ORDER_BUMPS.segundaLancheira.title}
+                          </span>
+                          <Badge className="bg-pink-500/20 text-pink-400 border-pink-500/50 text-xs">
+                            OFERTA
+                          </Badge>
                         </div>
-                        <div className="text-right flex-shrink-0">
-                          <p className="text-lg font-bold text-pink-400">
-                            +R${ORDER_BUMPS.segundaLancheira.price.toFixed(2).replace('.', ',')}
-                          </p>
-                        </div>
+                        <p className="text-xs text-muted-foreground mb-2">
+                          {ORDER_BUMPS.segundaLancheira.description}
+                        </p>
+                        <p className="text-lg font-bold text-pink-400">
+                          +R${ORDER_BUMPS.segundaLancheira.price.toFixed(2).replace('.', ',')}
+                        </p>
                       </div>
                       {orderBumps.segundaLancheira && (
                         <div className="absolute top-2 right-2">
