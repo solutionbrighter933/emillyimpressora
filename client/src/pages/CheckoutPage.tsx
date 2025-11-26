@@ -39,7 +39,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import productImage from "@assets/lancheira_1764031985613.png";
+import productImage from "@assets/esfrag1_1764195845195.png";
 import pagSeguroLogo from "@assets/ijoij_1764039262094.png";
 import potesImage from "@assets/potes_1764192517237.png";
 
@@ -51,9 +51,9 @@ const ORDER_BUMPS = {
     price: 10.97,
   },
   segundaLancheira: {
-    id: 'segunda-lancheira',
-    title: 'Presenteie alguém! Leve uma segunda unidade da Lancheira Elétrica',
-    description: 'Aproveite essa oferta exclusiva e presenteie alguém especial!',
+    id: 'segundo-esfregao',
+    title: 'Presenteie alguém! Leve um segundo Mini Esfregão',
+    description: 'Aproveite essa oferta exclusiva e presenteie alguém especial! Um para cada cômodo.',
     price: 29.97,
   },
 };
@@ -148,7 +148,7 @@ export default function CheckoutPage() {
               Finalizar <span className="gradient-text">Compra</span>
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base">
-              Preencha seus dados para receber sua XIAOMI
+              Preencha seus dados para receber seu Mini Esfregão
             </p>
           </div>
         </motion.div>
@@ -476,7 +476,7 @@ export default function CheckoutPage() {
                         />
                         <img 
                           src={productImage} 
-                          alt="Lancheira Elétrica XIAOMI" 
+                          alt="Mini Esfregão Portátil" 
                           className="w-full max-w-[200px] h-auto object-cover rounded-lg mx-auto"
                         />
                       </div>
@@ -550,14 +550,14 @@ export default function CheckoutPage() {
                   <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
                     <img 
                       src={productImage} 
-                      alt="XIAOMI Lancheira Elétrica" 
+                      alt="Mini Esfregão Portátil" 
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm">XIAOMI</p>
+                    <p className="font-semibold text-sm">Mini Esfregão</p>
                     <p className="text-xs text-muted-foreground truncate">
-                      Lancheira Elétrica Aquecida
+                      Portátil High Tech
                     </p>
                     <p className="text-xs text-muted-foreground">Qtd: 1</p>
                   </div>
@@ -565,7 +565,7 @@ export default function CheckoutPage() {
 
                 <div className="border-t border-border pt-3 space-y-2">
                   <div className="flex justify-between text-sm gap-2">
-                    <span className="text-muted-foreground">Lancheira XIAOMI</span>
+                    <span className="text-muted-foreground">Mini Esfregão</span>
                     <span className="text-foreground">
                       R${basePrice.toFixed(2).replace('.', ',')}
                     </span>
@@ -580,7 +580,7 @@ export default function CheckoutPage() {
                   )}
                   {orderBumps.segundaLancheira && (
                     <div className="flex justify-between text-sm gap-2">
-                      <span className="text-pink-400">+ 2ª Lancheira</span>
+                      <span className="text-pink-400">+ 2º Esfregão</span>
                       <span className="text-pink-400">
                         R${ORDER_BUMPS.segundaLancheira.price.toFixed(2).replace('.', ',')}
                       </span>

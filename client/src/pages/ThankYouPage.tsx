@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useLocation } from "wouter";
 
-import productImage from "@assets/lancheira_1764031985613.png";
+import productImage from "@assets/esfrag1_1764195845195.png";
 import garrafaImage from "@assets/fotodagarrafa_1764184916413.png";
 import ebookImage from "@assets/fotodoebook_1764184916411.png";
 
@@ -38,8 +38,8 @@ export default function ThankYouPage() {
     const mainPrice = paymentMethod === 'pix' ? 39.87 : 48.24;
     
     items.push({
-      id: 'xiaomi-lancheira',
-      title: 'XIAOMI - Marmita Elétrica Aquecida',
+      id: 'mini-esfregao',
+      title: 'Mini Esfregão Portátil High Tech',
       price: mainPrice,
       image: productImage,
       type: 'main',
@@ -58,8 +58,8 @@ export default function ThankYouPage() {
       }
       if (orderBumps.segundaLancheira) {
         items.push({
-          id: 'segunda-lancheira',
-          title: '2ª Lancheira Elétrica XIAOMI',
+          id: 'segundo-esfregao',
+          title: '2º Mini Esfregão Portátil',
           price: 29.97,
           image: productImage,
           type: 'orderbump',

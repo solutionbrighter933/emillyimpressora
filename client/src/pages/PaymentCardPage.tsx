@@ -22,7 +22,7 @@ import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { trackPurchase } from "@/lib/metaPixel";
 
-import productImage from "@assets/lancheira_1764031985613.png";
+import productImage from "@assets/esfrag1_1764195845195.png";
 import potesImage from "@assets/potes_1764192517237.png";
 
 const ORDER_BUMP_INFO = {
@@ -32,7 +32,7 @@ const ORDER_BUMP_INFO = {
     image: potesImage,
   },
   segundaLancheira: {
-    title: 'Segunda Lancheira Elétrica',
+    title: 'Segundo Mini Esfregão',
     price: 29.97,
     image: productImage,
   },
@@ -252,13 +252,13 @@ export default function PaymentCardPage() {
                 <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
                   <img 
                     src={productImage} 
-                    alt="XIAOMI" 
+                    alt="Mini Esfregão" 
                     className="w-full h-full object-cover"
                   />
                 </div>
                 <div className="flex-1">
-                  <p className="font-semibold text-sm">XIAOMI - Marmita Elétrica</p>
-                  <p className="text-xs text-muted-foreground">Lancheira Elétrica Aquecida</p>
+                  <p className="font-semibold text-sm">Mini Esfregão Portátil</p>
+                  <p className="text-xs text-muted-foreground">High Tech</p>
                 </div>
                 <div className="text-right">
                   <p className="font-bold text-purple-400">R$48,24</p>
@@ -289,7 +289,7 @@ export default function PaymentCardPage() {
                   <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-pink-500/20 to-rose-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
                     <img 
                       src={ORDER_BUMP_INFO.segundaLancheira.image} 
-                      alt="Segunda Lancheira" 
+                      alt="Segundo Esfregão" 
                       className="w-full h-full object-cover"
                     />
                   </div>

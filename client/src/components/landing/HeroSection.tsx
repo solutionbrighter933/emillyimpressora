@@ -6,17 +6,19 @@ import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { useLocation } from "wouter";
 
-import productImage1 from "@assets/lancheira_1764031985613.png";
-import productImage2 from "@assets/lancheira2_1764031985612.png";
-import productImage3 from "@assets/lancheira3_1764031985611.png";
-import productImage4 from "@assets/lancheira4_1764031985607.png";
+import productImage1 from "@assets/esfrag1_1764195845195.png";
+import productImage2 from "@assets/esfrega2_1764195845193.png";
+import productImage3 from "@assets/esfrega4_1764195845192.png";
+import productImage4 from "@assets/esfrega5_1764195845189.png";
+import productImage5 from "@assets/esfrega6_1764195845184.png";
 import usaFlagImage from "@assets/kimklmk_1764047191187.webp";
 
 const productImages = [
   { src: productImage1, alt: "Mini Esfregão Portátil - Vista Frontal" },
-  { src: productImage2, alt: "Mini Esfregão Portátil - Sistema Squeeze" },
-  { src: productImage3, alt: "Mini Esfregão Portátil - Limpeza de Vidros" },
-  { src: productImage4, alt: "Mini Esfregão Portátil - Compacto" },
+  { src: productImage2, alt: "Mini Esfregão Portátil - Hands-Free" },
+  { src: productImage3, alt: "Mini Esfregão Portátil - Detalhes de Qualidade" },
+  { src: productImage4, alt: "Mini Esfregão Portátil - Vantagens" },
+  { src: productImage5, alt: "Mini Esfregão Portátil - Onde Usar" },
 ];
 
 export default function HeroSection() {

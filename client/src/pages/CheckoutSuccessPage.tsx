@@ -18,7 +18,7 @@ import {
 import { useLocation, useSearch } from "wouter";
 import { trackPurchase } from "@/lib/metaPixel";
 
-import productImage from "@assets/lancheira_1764031985613.png";
+import productImage from "@assets/esfrag1_1764195845195.png";
 
 type PaymentStatus = 'loading' | 'succeeded' | 'processing' | 'failed' | 'requires_action';
 
@@ -105,7 +105,7 @@ export default function CheckoutSuccessPage() {
     if (paymentStatus === 'succeeded' && orderInfo && !purchaseTrackedRef.current) {
       purchaseTrackedRef.current = true;
       const valueInReais = orderInfo.amountTotal ? orderInfo.amountTotal / 100 : 48.24;
-      trackPurchase(valueInReais, 'xiaomi_marmita', 'XIAOMI - Marmita Elétrica');
+      trackPurchase(valueInReais, 'mini_esfregao', 'Mini Esfregão Portátil High Tech');
     }
   }, [paymentStatus, orderInfo]);
 
@@ -364,7 +364,7 @@ export default function CheckoutSuccessPage() {
                   <div className="relative w-32 h-32 sm:w-40 sm:h-40 rounded-2xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center overflow-hidden border border-purple-500/30 shadow-xl">
                     <img 
                       src={productImage} 
-                      alt="XIAOMI - Marmita Elétrica" 
+                      alt="Mini Esfregão Portátil" 
                       className="w-full h-full object-cover"
                     />
                   </div>
@@ -379,10 +379,10 @@ export default function CheckoutSuccessPage() {
                       Pagamento Confirmado
                     </span>
                     <h2 className="text-xl sm:text-2xl font-bold mb-1">
-                      XIAOMI
+                      Mini Esfregão
                     </h2>
                     <p className="text-muted-foreground mb-2">
-                      Marmita Elétrica Aquecida Premium
+                      Portátil High Tech
                     </p>
                     <p className="text-2xl font-bold gradient-text">
                       {orderInfo?.amountTotal 
