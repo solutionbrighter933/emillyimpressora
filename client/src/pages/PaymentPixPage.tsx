@@ -17,6 +17,7 @@ import { SiPix } from "react-icons/si";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { trackPurchase } from "@/lib/metaPixel";
 
 import productImage from "@assets/lancheira_1764031985613.png";
 import pixLogo from "@assets/logo_pix_1764041662452.png";
@@ -78,6 +79,7 @@ export default function PaymentPixPage() {
 
   useEffect(() => {
     generatePix();
+    trackPurchase(39.87);
   }, []);
 
   useEffect(() => {

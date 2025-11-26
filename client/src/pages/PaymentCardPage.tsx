@@ -20,6 +20,7 @@ import {
 } from "@stripe/react-stripe-js";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
+import { trackPurchase } from "@/lib/metaPixel";
 
 import productImage from "@assets/lancheira_1764031985613.png";
 
@@ -121,6 +122,10 @@ export default function PaymentCardPage() {
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [address, setAddress] = useState<any>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    trackPurchase(48.24);
+  }, []);
 
   const { data: stripeConfig, isLoading: isLoadingConfig } = useQuery<{ publishableKey: string }>({
     queryKey: ['/api/stripe/config'],
