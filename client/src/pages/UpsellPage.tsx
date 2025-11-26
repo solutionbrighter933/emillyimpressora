@@ -2,28 +2,38 @@ import { useState, useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { 
   Loader2,
-  Snowflake,
-  Coffee,
-  Sparkles,
   Truck,
   Copy,
   Check,
-  Clock
+  Bot,
+  Ruler,
+  VolumeX,
+  BatteryCharging,
+  Sparkles,
+  AlertTriangle,
+  ChevronLeft,
+  ChevronRight
 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 
-import garrafaImage from "@assets/fotodagarrafa_1764184916413.png";
+import roboImage1 from "@assets/roboquelimpa_1764197663142.png";
+import roboImage2 from "@assets/roboquelimpafoto2_1764197663142.png";
+import roboImage3 from "@assets/roboquelimpafoto3_1764197663142.png";
+import roboImage4 from "@assets/roboquelimpafoto4_1764197663141.png";
 
 const UPSELL_PRODUCT = {
-  id: 'garrafa-termica',
-  title: 'Garrafa Térmica Inteligente',
-  price: 25.56,
-  originalPrice: 89.90,
+  id: 'robo-aspirador',
+  title: 'Robô Aspirador Sweeping Robot',
+  price: 39.99,
+  originalPrice: 129.88,
 };
+
+const productImages = [roboImage1, roboImage2, roboImage3, roboImage4];
 
 interface PixPaymentData {
   paymentId: string;
@@ -40,6 +50,7 @@ export default function UpsellPage() {
   const [pixCopied, setPixCopied] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState<'pending' | 'completed'>('pending');
   const [timeLeft, setTimeLeft] = useState(600);
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
 
@@ -64,7 +75,7 @@ export default function UpsellPage() {
             }
             toast({
               title: "Pagamento confirmado!",
-              description: "Garrafa adicionada ao seu pedido.",
+              description: "Robô Aspirador adicionado ao seu pedido.",
             });
             sessionStorage.setItem('upsellPaid', 'true');
             sessionStorage.setItem('upsellAccepted', 'true');
@@ -151,6 +162,14 @@ export default function UpsellPage() {
     navigate('/obrigado');
   };
 
+  const nextImage = () => {
+    setCurrentImageIndex((prev) => (prev + 1) % productImages.length);
+  };
+
+  const prevImage = () => {
+    setCurrentImageIndex((prev) => (prev - 1 + productImages.length) % productImages.length);
+  };
+
   if (showPix && pixData) {
     return (
       <div className="min-h-screen bg-background overflow-x-hidden">
@@ -166,7 +185,7 @@ export default function UpsellPage() {
             className="text-center mb-6"
           >
             <h1 className="text-2xl font-bold mb-2">
-              Pague o PIX para garantir sua <span className="gradient-text">Garrafa Térmica</span>
+              Pague o PIX para garantir seu <span className="gradient-text">Robô Aspirador</span>
             </h1>
             <p className="text-3xl font-bold text-green-400">
               R${UPSELL_PRODUCT.price.toFixed(2).replace('.', ',')}
@@ -234,12 +253,16 @@ export default function UpsellPage() {
           animate={{ opacity: 1, y: 0 }}
           className="mb-6"
         >
-          <div className="bg-red-600 text-white py-3 px-4 rounded-lg text-center mb-6 animate-pulse">
-            <p className="text-lg font-bold">
-              ESPERE! NÃO FECHE ESTA PÁGINA AINDA!
-            </p>
-            <p className="text-sm opacity-90">
-              Sua compra principal foi recebida, mas temos um aviso importante...
+          <div className="bg-red-600 text-white py-4 px-4 rounded-lg text-center mb-6">
+            <div className="flex items-center justify-center gap-2 mb-2">
+              <AlertTriangle className="w-6 h-6" />
+              <p className="text-xl font-bold">
+                ESPERE!
+              </p>
+              <AlertTriangle className="w-6 h-6" />
+            </div>
+            <p className="text-lg font-semibold">
+              Você esqueceu de quem vai cuidar do chão...
             </p>
           </div>
         </motion.div>
@@ -250,73 +273,157 @@ export default function UpsellPage() {
           transition={{ delay: 0.2 }}
           className="space-y-6"
         >
-          <Card className="overflow-hidden">
+          <Card className="overflow-hidden border-2 border-purple-500/30">
             <div className="relative">
-              <div className="aspect-square max-h-80 bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center overflow-hidden">
-                <img 
-                  src={garrafaImage} 
-                  alt="Garrafa Térmica Inteligente" 
+              <div className="aspect-square max-h-80 bg-gradient-to-br from-purple-500/10 to-pink-500/10 flex items-center justify-center overflow-hidden">
+                <motion.img 
+                  key={currentImageIndex}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.3 }}
+                  src={productImages[currentImageIndex]} 
+                  alt="Robô Aspirador Sweeping Robot" 
                   className="w-full h-full object-contain p-4"
                 />
               </div>
+              
+              <button 
+                onClick={prevImage}
+                className="absolute left-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/80 flex items-center justify-center border border-border hover:bg-background transition-colors"
+                data-testid="button-prev-image"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              <button 
+                onClick={nextImage}
+                className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-background/80 flex items-center justify-center border border-border hover:bg-background transition-colors"
+                data-testid="button-next-image"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+
+              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+                {productImages.map((_, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setCurrentImageIndex(idx)}
+                    className={`w-2 h-2 rounded-full transition-colors ${
+                      idx === currentImageIndex ? 'bg-purple-500' : 'bg-white/50'
+                    }`}
+                  />
+                ))}
+              </div>
+
               <div className="absolute top-4 right-4">
-                <div className="bg-green-500 text-white text-xs font-bold px-3 py-1 rounded-full">
-                  OFERTA ESPECIAL
-                </div>
+                <Badge className="bg-red-500 text-white text-sm font-bold px-3 py-1">
+                  65% OFF
+                </Badge>
               </div>
             </div>
             
-            <CardContent className="pt-6 space-y-4">
-              <h2 className="text-xl font-bold text-center">
-                <span className="gradient-text">Garrafa Térmica Inteligente</span> com Visor LED
-              </h2>
+            <CardContent className="pt-6 space-y-5">
+              <div className="text-center">
+                <h2 className="text-2xl font-bold mb-2">
+                  <span className="gradient-text">Robô Aspirador</span>
+                </h2>
+                <p className="text-lg text-muted-foreground">Sweeping Robot</p>
+              </div>
 
-              <div className="space-y-3 text-sm text-muted-foreground">
-                <p>
-                  Você já garantiu sua comida quentinha, mas cometerá o erro de beber água quente ou café frio?
+              <div className="space-y-4 text-sm">
+                <p className="text-muted-foreground leading-relaxed">
+                  Você acabou de garantir o <strong className="text-foreground">Mini Mop</strong> para limpar vidros, mesas e pias com facilidade. <span className="text-green-400 font-semibold">Parabéns pela escolha inteligente!</span>
                 </p>
-                <p>
-                  A maioria dos nossos clientes leva a <strong className="text-foreground">Garrafa Térmica Inteligente</strong> junto. Ela tem um visor LED que mostra a temperatura exata ao toque.
+                <p className="text-muted-foreground leading-relaxed">
+                  Mas sejamos sinceros: <strong className="text-foreground">de que adianta a pia estar brilhando se o chão da sala está cheio de pelos, poeira e cabelos?</strong>
+                </p>
+                <p className="text-muted-foreground leading-relaxed">
+                  Você não precisa varrer a casa inteira antes de usar seu Mini Mop. <span className="text-purple-400 font-semibold">Deixe a tecnologia fazer o trabalho sujo e repetitivo por você.</span>
                 </p>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 py-4">
-                <div className="flex flex-col items-center text-center p-3 rounded-lg bg-blue-500/10">
-                  <Snowflake className="w-6 h-6 text-blue-400 mb-2" />
-                  <p className="text-xs font-medium">Gelado por 12h</p>
+              <div className="bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-500/30 rounded-xl p-4 space-y-3">
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center flex-shrink-0">
+                    <Bot className="w-4 h-4 text-purple-400" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-sm">Inteligência Autônoma</p>
+                    <p className="text-xs text-muted-foreground">Ele desvia de obstáculos e limpa cantos difíceis sozinho.</p>
+                  </div>
                 </div>
-                <div className="flex flex-col items-center text-center p-3 rounded-lg bg-orange-500/10">
-                  <Coffee className="w-6 h-6 text-orange-400 mb-2" />
-                  <p className="text-xs font-medium">Quente por 8h</p>
+
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-full bg-blue-500/20 flex items-center justify-center flex-shrink-0">
+                    <Ruler className="w-4 h-4 text-blue-400" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-sm">Design Ultra-Slim</p>
+                    <p className="text-xs text-muted-foreground">Com apenas 6cm de altura, ele entra onde sua vassoura não chega (embaixo do sofá, da cama e do rack).</p>
+                  </div>
                 </div>
-                <div className="flex flex-col items-center text-center p-3 rounded-lg bg-purple-500/10">
-                  <Sparkles className="w-6 h-6 text-purple-400 mb-2" />
-                  <p className="text-xs font-medium">Design Premium</p>
+
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
+                    <VolumeX className="w-4 h-4 text-green-400" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-sm">Silencioso e Discreto</p>
+                    <p className="text-xs text-muted-foreground">Limpa sem parecer que tem uma turbina ligada na sala.</p>
+                  </div>
                 </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-full bg-orange-500/20 flex items-center justify-center flex-shrink-0">
+                    <BatteryCharging className="w-4 h-4 text-orange-400" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-sm">Bateria Recarregável USB</p>
+                    <p className="text-xs text-muted-foreground">Nada de pilhas. Carregou, ligou, limpou.</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-full bg-pink-500/20 flex items-center justify-center flex-shrink-0">
+                    <Sparkles className="w-4 h-4 text-pink-400" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-sm">Função Pano Mágico</p>
+                    <p className="text-xs text-muted-foreground">Além de aspirar, ele arrasta um pano de microfibra para capturar o pó fino que a vassoura espalha.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-3 text-center">
+                <p className="text-sm text-red-400 font-semibold">
+                  Essa oferta não estará disponível no site. Se você fechar esta janela, perderá o desconto de 65% para sempre.
+                </p>
               </div>
 
               <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-3">
                 <div className="flex items-center gap-2 text-green-400">
-                  <Truck className="w-4 h-4" />
+                  <Truck className="w-4 h-4 flex-shrink-0" />
                   <p className="text-sm font-medium">
                     Como já estamos separando seu pedido, não vamos te cobrar o frete dessa unidade!
                   </p>
                 </div>
               </div>
 
-              <div className="text-center py-2">
+              <div className="text-center py-3">
                 <p className="text-sm text-muted-foreground line-through">
                   De R${UPSELL_PRODUCT.originalPrice.toFixed(2).replace('.', ',')}
                 </p>
-                <p className="text-3xl font-bold gradient-text">
+                <p className="text-4xl font-bold gradient-text">
                   Por apenas R${UPSELL_PRODUCT.price.toFixed(2).replace('.', ',')}
                 </p>
+                <Badge className="mt-2 bg-green-500/20 text-green-400 border-green-500/50">
+                  Economia de R${(UPSELL_PRODUCT.originalPrice - UPSELL_PRODUCT.price).toFixed(2).replace('.', ',')}
+                </Badge>
               </div>
 
               <Button
                 onClick={handleAcceptUpsell}
                 size="lg"
-                className="w-full gradient-bg glow-effect text-white font-bold py-6 text-base hover:scale-[1.02] transition-transform"
+                className="w-full gradient-bg glow-effect text-white font-bold py-7 text-base hover:scale-[1.02] transition-transform"
                 disabled={isLoading}
                 data-testid="button-accept-upsell"
               >
@@ -327,7 +434,7 @@ export default function UpsellPage() {
                   </>
                 ) : (
                   <>
-                    SIM, QUERO ADICIONAR AO MEU PACOTE POR R${UPSELL_PRODUCT.price.toFixed(2).replace('.', ',')}
+                    SIM! QUERO ADICIONAR POR R${UPSELL_PRODUCT.price.toFixed(2).replace('.', ',')}
                   </>
                 )}
               </Button>
@@ -341,7 +448,7 @@ export default function UpsellPage() {
                 className="w-full text-center text-xs text-muted-foreground hover:text-foreground underline py-2 transition-colors"
                 data-testid="button-decline-upsell"
               >
-                Não, obrigado. Eu prefiro beber em garrafas de plástico comuns.
+                Não, obrigado. Prefiro continuar varrendo o chão todos os dias.
               </button>
             </CardContent>
           </Card>

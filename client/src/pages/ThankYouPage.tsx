@@ -15,7 +15,7 @@ import {
 import { useLocation } from "wouter";
 
 import productImage from "@assets/esfrag1_1764195845195.png";
-import garrafaImage from "@assets/fotodagarrafa_1764184916413.png";
+import roboImage from "@assets/roboquelimpa_1764197663142.png";
 import ebookImage from "@assets/fotodoebook_1764184916411.png";
 
 interface OrderItem {
@@ -48,19 +48,19 @@ export default function ThankYouPage() {
     const orderBumpsStr = sessionStorage.getItem('checkoutOrderBumps');
     if (orderBumpsStr) {
       const orderBumps = JSON.parse(orderBumpsStr);
-      if (orderBumps.miniPotes) {
+      if (orderBumps.refilEsponja) {
         items.push({
-          id: 'mini-potes',
-          title: 'Kit 3 Mini Potes Herméticos',
-          price: 10.97,
+          id: 'refil-esponja',
+          title: '10 Refis Esponja PVA',
+          price: 9.90,
           type: 'orderbump',
         });
       }
-      if (orderBumps.segundaLancheira) {
+      if (orderBumps.doisEsfregoes) {
         items.push({
-          id: 'segundo-esfregao',
-          title: '2º Mini Esfregão Portátil',
-          price: 29.97,
+          id: 'dois-esfregoes',
+          title: '2 Mini Esfregões Extras',
+          price: 19.99,
           image: productImage,
           type: 'orderbump',
         });
@@ -71,10 +71,10 @@ export default function ThankYouPage() {
     const upsellPaid = sessionStorage.getItem('upsellPaid');
     if (upsellAccepted === 'true' && upsellPaid === 'true') {
       items.push({
-        id: 'garrafa-termica',
-        title: 'Garrafa Térmica Inteligente',
-        price: 25.56,
-        image: garrafaImage,
+        id: 'robo-aspirador',
+        title: 'Robô Aspirador Sweeping Robot',
+        price: 39.99,
+        image: roboImage,
         type: 'upsell',
       });
     }
