@@ -4,22 +4,21 @@ import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClie
 import { createPixPayment, getPixPaymentStatus } from "./pixgoClient";
 
 const PRODUCT_PRICES = {
-  pix: 3987,
-  card: 4824,
+  pix: 1997,
+  card: 2746,
 };
 
 const ORDER_BUMP_PRICES = {
-  'mini-potes': 1097,
-  'segunda-lancheira': 2997,
+  'refil-esponja': 990,
+  'dois-esfregoes': 1999,
 };
 
 const UPSELL_PRICES: Record<string, number> = {
-  'garrafa-termica': 2556,
-  'ebook-receitas': 1978,
+  'robo-aspirador': 3999,
 };
 
-const PRODUCT_NAME = 'XIAOMI - Marmita Elétrica';
-const PRODUCT_DESCRIPTION = 'Marmita elétrica de aço inoxidável com aquecimento rápido';
+const PRODUCT_NAME = 'Mini Esfregão Portátil High Tech';
+const PRODUCT_DESCRIPTION = 'Esfregão portátil com mecanismo de auto-secagem push-pull';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/stripe/config', async (_req: Request, res: Response) => {
@@ -88,11 +87,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       let amount = paymentMethod === 'pix' ? PRODUCT_PRICES.pix : PRODUCT_PRICES.card;
       
-      if (orderBumps?.miniPotes) {
-        amount += ORDER_BUMP_PRICES['mini-potes'];
+      if (orderBumps?.refilEsponja) {
+        amount += ORDER_BUMP_PRICES['refil-esponja'];
       }
-      if (orderBumps?.segundaLancheira) {
-        amount += ORDER_BUMP_PRICES['segunda-lancheira'];
+      if (orderBumps?.doisEsfregoes) {
+        amount += ORDER_BUMP_PRICES['dois-esfregoes'];
       }
       
       const stripe = await getUncachableStripeClient();
@@ -169,11 +168,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       let amountInCents = PRODUCT_PRICES.pix;
       
-      if (orderBumps?.miniPotes) {
-        amountInCents += ORDER_BUMP_PRICES['mini-potes'];
+      if (orderBumps?.refilEsponja) {
+        amountInCents += ORDER_BUMP_PRICES['refil-esponja'];
       }
-      if (orderBumps?.segundaLancheira) {
-        amountInCents += ORDER_BUMP_PRICES['segunda-lancheira'];
+      if (orderBumps?.doisEsfregoes) {
+        amountInCents += ORDER_BUMP_PRICES['dois-esfregoes'];
       }
       
       const amountInReais = amountInCents / 100;
@@ -248,8 +247,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const externalId = `upsell_${product}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
       const productNames: Record<string, string> = {
-        'garrafa-termica': 'Garrafa Térmica Inteligente',
-        'ebook-receitas': 'E-book 365 Receitas Fit',
+        'robo-aspirador': 'Robô Aspirador Sweeping Robot',
       };
 
       const amountInReais = priceInCents / 100;
