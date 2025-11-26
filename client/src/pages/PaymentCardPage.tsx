@@ -63,7 +63,8 @@ function CheckoutForm({ clientSecret }: { clientSecret: string }) {
         title: "Pagamento confirmado!",
         description: "Seu pedido foi processado com sucesso.",
       });
-      navigate(`/checkout/success?payment_intent=${paymentIntent.id}`);
+      sessionStorage.setItem('mainPurchaseConfirmed', 'true');
+      navigate('/oferta/garrafa');
     } else {
       setIsLoading(false);
     }
@@ -124,7 +125,9 @@ export default function PaymentCardPage() {
   const { toast } = useToast();
 
   useEffect(() => {
-    trackPurchase(48.24);
+    const totalStr = sessionStorage.getItem('checkoutTotal');
+    const total = totalStr ? parseFloat(totalStr) : 48.24;
+    trackPurchase(total);
   }, []);
 
   const { data: stripeConfig, isLoading: isLoadingConfig } = useQuery<{ publishableKey: string }>({
@@ -150,9 +153,13 @@ export default function PaymentCardPage() {
     if (address) {
       const createPaymentIntent = async () => {
         try {
+          const orderBumpsStr = sessionStorage.getItem('checkoutOrderBumps');
+          const orderBumps = orderBumpsStr ? JSON.parse(orderBumpsStr) : {};
+          
           const response = await apiRequest('POST', '/api/checkout/create-payment-intent', {
             address: address,
             paymentMethod: 'card',
+            orderBumps: orderBumps,
           });
           const data = await response.json();
           setClientSecret(data.clientSecret);

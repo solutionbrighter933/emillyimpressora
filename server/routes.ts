@@ -8,6 +8,16 @@ const PRODUCT_PRICES = {
   card: 4824,
 };
 
+const ORDER_BUMP_PRICES = {
+  'mini-potes': 1097,
+  'segunda-lancheira': 2997,
+};
+
+const UPSELL_PRICES: Record<string, number> = {
+  'garrafa-termica': 2556,
+  'ebook-receitas': 1978,
+};
+
 const PRODUCT_NAME = 'XIAOMI - Marmita Elétrica';
 const PRODUCT_DESCRIPTION = 'Marmita elétrica de aço inoxidável com aquecimento rápido';
 
@@ -74,9 +84,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/checkout/create-payment-intent', async (req: Request, res: Response) => {
     try {
-      const { address, paymentMethod } = req.body;
+      const { address, paymentMethod, orderBumps } = req.body;
 
-      const amount = paymentMethod === 'pix' ? PRODUCT_PRICES.pix : PRODUCT_PRICES.card;
+      let amount = paymentMethod === 'pix' ? PRODUCT_PRICES.pix : PRODUCT_PRICES.card;
+      
+      if (orderBumps?.miniPotes) {
+        amount += ORDER_BUMP_PRICES['mini-potes'];
+      }
+      if (orderBumps?.segundaLancheira) {
+        amount += ORDER_BUMP_PRICES['segunda-lancheira'];
+      }
       
       const stripe = await getUncachableStripeClient();
       
@@ -94,12 +111,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           rua: address?.rua || '',
           numero: address?.numero || '',
           complemento: address?.complemento || '',
+          orderBumps: JSON.stringify(orderBumps || {}),
         },
       });
 
       res.json({ 
         clientSecret: paymentIntent.client_secret,
-        paymentIntentId: paymentIntent.id 
+        paymentIntentId: paymentIntent.id,
+        totalAmount: amount 
       });
     } catch (error: any) {
       console.error('Error creating payment intent:', error);
@@ -145,9 +164,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/pix/create', async (req: Request, res: Response) => {
     try {
+      const { orderBumps } = req.body;
       const externalId = `alimosty_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
-      const amountInReais = PRODUCT_PRICES.pix / 100;
+      let amountInCents = PRODUCT_PRICES.pix;
+      
+      if (orderBumps?.miniPotes) {
+        amountInCents += ORDER_BUMP_PRICES['mini-potes'];
+      }
+      if (orderBumps?.segundaLancheira) {
+        amountInCents += ORDER_BUMP_PRICES['segunda-lancheira'];
+      }
+      
+      const amountInReais = amountInCents / 100;
 
       const result = await createPixPayment({
         amount: amountInReais,
@@ -170,6 +199,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         amount: result.data.amount,
         expiresAt: result.data.expires_at,
         createdAt: result.data.created_at,
+        totalAmount: amountInCents,
       });
     } catch (error: any) {
       console.error('Error creating PIX payment:', error);
@@ -198,6 +228,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error: any) {
       console.error('Error checking PIX status:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  app.post('/api/pix/create-upsell', async (req: Request, res: Response) => {
+    try {
+      const { product } = req.body;
+
+      if (!product) {
+        return res.status(400).json({ error: 'Product is required' });
+      }
+
+      const priceInCents = UPSELL_PRICES[product];
+      if (!priceInCents) {
+        return res.status(400).json({ error: 'Invalid product' });
+      }
+
+      const externalId = `upsell_${product}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+
+      const productNames: Record<string, string> = {
+        'garrafa-termica': 'Garrafa Térmica Inteligente',
+        'ebook-receitas': 'E-book 365 Receitas Fit',
+      };
+
+      const amountInReais = priceInCents / 100;
+
+      const result = await createPixPayment({
+        amount: amountInReais,
+        description: productNames[product] || 'Produto Adicional',
+        external_id: externalId,
+      });
+
+      if (!result.success || !result.data) {
+        console.error('PixGo upsell error:', result);
+        return res.status(400).json({ 
+          error: result.message || 'Erro ao criar pagamento PIX',
+          details: result.error
+        });
+      }
+
+      res.status(201).json({
+        success: true,
+        paymentId: result.data.payment_id,
+        pixCode: result.data.qr_code,
+        amount: result.data.amount,
+        expiresAt: result.data.expires_at,
+        createdAt: result.data.created_at,
+      });
+    } catch (error: any) {
+      console.error('Error creating upsell PIX payment:', error);
       res.status(500).json({ error: error.message });
     }
   });

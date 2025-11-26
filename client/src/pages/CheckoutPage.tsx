@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 import { 
   ArrowLeft, 
   CreditCard, 
@@ -12,7 +13,9 @@ import {
   Check,
   ShieldCheck,
   Truck,
-  Lock
+  Lock,
+  Gift,
+  Plus
 } from "lucide-react";
 import { SiPix } from "react-icons/si";
 import { useLocation } from "wouter";
@@ -39,6 +42,21 @@ import {
 import productImage from "@assets/lancheira_1764031985613.png";
 import pagSeguroLogo from "@assets/ijoij_1764039262094.png";
 
+const ORDER_BUMPS = {
+  miniPotes: {
+    id: 'mini-potes',
+    title: 'Kit 3 Mini Potes Herméticos para Molhos',
+    description: 'Não coma comida seca! Mantenha o molho separado da salada ou carne e só misture na hora de comer. Evita vazamentos na bolsa.',
+    price: 10.97,
+  },
+  segundaLancheira: {
+    id: 'segunda-lancheira',
+    title: 'Presenteie alguém! Leve uma segunda unidade da Lancheira Elétrica',
+    description: 'Aproveite essa oferta exclusiva e presenteie alguém especial!',
+    price: 29.97,
+  },
+};
+
 const brazilianStates = [
   "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA",
   "MT", "MS", "MG", "PA", "PB", "PR", "PE", "PI", "RJ", "RN",
@@ -60,11 +78,20 @@ type AddressFormData = z.infer<typeof addressSchema>;
 export default function CheckoutPage() {
   const [, navigate] = useLocation();
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "card">("pix");
+  const [orderBumps, setOrderBumps] = useState({
+    miniPotes: false,
+    segundaLancheira: false,
+  });
+
+  const basePrice = paymentMethod === 'pix' ? 39.87 : 48.24;
+  const orderBumpsTotal = 
+    (orderBumps.miniPotes ? ORDER_BUMPS.miniPotes.price : 0) +
+    (orderBumps.segundaLancheira ? ORDER_BUMPS.segundaLancheira.price : 0);
+  const totalPrice = basePrice + orderBumpsTotal;
 
   useEffect(() => {
-    const value = paymentMethod === 'pix' ? 39.87 : 48.24;
-    trackInitiateCheckout(value, 1);
-  }, [paymentMethod]);
+    trackInitiateCheckout(totalPrice, 1);
+  }, [paymentMethod, orderBumps]);
 
   const form = useForm<AddressFormData>({
     resolver: zodResolver(addressSchema),
@@ -82,6 +109,8 @@ export default function CheckoutPage() {
   const onSubmit = (data: AddressFormData) => {
     sessionStorage.setItem('checkoutAddress', JSON.stringify(data));
     sessionStorage.setItem('checkoutPaymentMethod', paymentMethod);
+    sessionStorage.setItem('checkoutOrderBumps', JSON.stringify(orderBumps));
+    sessionStorage.setItem('checkoutTotal', totalPrice.toFixed(2));
     trackAddPaymentInfo(paymentMethod === 'pix' ? 'PIX' : 'Credit Card');
     if (paymentMethod === "pix") {
       navigate("/pagamento/pix");
@@ -376,6 +405,100 @@ export default function CheckoutPage() {
                   </CardContent>
                 </Card>
 
+                <Card className="border-2 border-dashed border-orange-500/50 bg-gradient-to-r from-orange-500/10 to-pink-500/10">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="flex items-center gap-2 text-base sm:text-lg text-orange-400">
+                      <Gift className="w-5 h-5 flex-shrink-0" />
+                      Ofertas Especiais
+                    </CardTitle>
+                    <p className="text-xs text-muted-foreground">Adicione ao seu pedido com desconto exclusivo!</p>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <label
+                      className={`relative flex rounded-lg border-2 p-3 cursor-pointer transition-all ${
+                        orderBumps.miniPotes
+                          ? "border-orange-500 bg-orange-500/10"
+                          : "border-border hover:border-orange-500/50"
+                      }`}
+                      data-testid="orderbump-minipotes"
+                    >
+                      <div className="flex items-start gap-3 w-full">
+                        <Checkbox
+                          checked={orderBumps.miniPotes}
+                          onCheckedChange={(checked) => 
+                            setOrderBumps(prev => ({ ...prev, miniPotes: checked as boolean }))
+                          }
+                          className="mt-1 border-orange-500 data-[state=checked]:bg-orange-500"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2 mb-1">
+                            <Plus className="w-4 h-4 text-orange-400 flex-shrink-0" />
+                            <span className="font-semibold text-sm">
+                              {ORDER_BUMPS.miniPotes.title}
+                            </span>
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            {ORDER_BUMPS.miniPotes.description}
+                          </p>
+                        </div>
+                        <div className="text-right flex-shrink-0">
+                          <p className="text-lg font-bold text-orange-400">
+                            +R${ORDER_BUMPS.miniPotes.price.toFixed(2).replace('.', ',')}
+                          </p>
+                        </div>
+                      </div>
+                      {orderBumps.miniPotes && (
+                        <div className="absolute top-2 right-2">
+                          <Check className="w-4 h-4 text-orange-400" />
+                        </div>
+                      )}
+                    </label>
+
+                    <label
+                      className={`relative flex rounded-lg border-2 p-3 cursor-pointer transition-all ${
+                        orderBumps.segundaLancheira
+                          ? "border-pink-500 bg-pink-500/10"
+                          : "border-border hover:border-pink-500/50"
+                      }`}
+                      data-testid="orderbump-segundalancheira"
+                    >
+                      <div className="flex items-start gap-3 w-full">
+                        <Checkbox
+                          checked={orderBumps.segundaLancheira}
+                          onCheckedChange={(checked) => 
+                            setOrderBumps(prev => ({ ...prev, segundaLancheira: checked as boolean }))
+                          }
+                          className="mt-1 border-pink-500 data-[state=checked]:bg-pink-500"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <div className="flex flex-wrap items-center gap-2 mb-1">
+                            <Gift className="w-4 h-4 text-pink-400 flex-shrink-0" />
+                            <span className="font-semibold text-sm">
+                              {ORDER_BUMPS.segundaLancheira.title}
+                            </span>
+                            <Badge className="bg-pink-500/20 text-pink-400 border-pink-500/50 text-xs">
+                              OFERTA
+                            </Badge>
+                          </div>
+                          <p className="text-xs text-muted-foreground">
+                            {ORDER_BUMPS.segundaLancheira.description}
+                          </p>
+                        </div>
+                        <div className="text-right flex-shrink-0">
+                          <p className="text-lg font-bold text-pink-400">
+                            +R${ORDER_BUMPS.segundaLancheira.price.toFixed(2).replace('.', ',')}
+                          </p>
+                        </div>
+                      </div>
+                      {orderBumps.segundaLancheira && (
+                        <div className="absolute top-2 right-2">
+                          <Check className="w-4 h-4 text-pink-400" />
+                        </div>
+                      )}
+                    </label>
+                  </CardContent>
+                </Card>
+
                 <Button
                   type="submit"
                   size="lg"
@@ -435,15 +558,27 @@ export default function CheckoutPage() {
 
                 <div className="border-t border-border pt-3 space-y-2">
                   <div className="flex justify-between text-sm gap-2">
-                    <span className="text-muted-foreground">Subtotal</span>
-                    <span className="line-through text-muted-foreground">R$158,76</span>
-                  </div>
-                  <div className="flex justify-between text-sm gap-2">
-                    <span className="text-muted-foreground">Desconto</span>
-                    <span className="text-green-400">
-                      -{paymentMethod === "pix" ? "74%" : "69%"}
+                    <span className="text-muted-foreground">Lancheira XIAOMI</span>
+                    <span className="text-foreground">
+                      R${basePrice.toFixed(2).replace('.', ',')}
                     </span>
                   </div>
+                  {orderBumps.miniPotes && (
+                    <div className="flex justify-between text-sm gap-2">
+                      <span className="text-orange-400">+ Kit Mini Potes</span>
+                      <span className="text-orange-400">
+                        R${ORDER_BUMPS.miniPotes.price.toFixed(2).replace('.', ',')}
+                      </span>
+                    </div>
+                  )}
+                  {orderBumps.segundaLancheira && (
+                    <div className="flex justify-between text-sm gap-2">
+                      <span className="text-pink-400">+ 2ª Lancheira</span>
+                      <span className="text-pink-400">
+                        R${ORDER_BUMPS.segundaLancheira.price.toFixed(2).replace('.', ',')}
+                      </span>
+                    </div>
+                  )}
                   <div className="flex justify-between text-sm gap-2">
                     <span className="text-muted-foreground">Frete</span>
                     <span className="text-green-400">Grátis</span>
@@ -451,7 +586,7 @@ export default function CheckoutPage() {
                   <div className="border-t border-border pt-2 flex justify-between font-bold gap-2">
                     <span>Total</span>
                     <span className="gradient-text text-lg sm:text-xl">
-                      {paymentMethod === "pix" ? "R$39,87" : "R$48,24"}
+                      R${totalPrice.toFixed(2).replace('.', ',')}
                     </span>
                   </div>
                 </div>

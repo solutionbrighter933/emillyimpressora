@@ -44,7 +44,10 @@ export default function PaymentPixPage() {
     setIsLoading(true);
     setError(null);
     try {
-      const res = await apiRequest('POST', '/api/pix/create', {});
+      const orderBumpsStr = sessionStorage.getItem('checkoutOrderBumps');
+      const orderBumps = orderBumpsStr ? JSON.parse(orderBumpsStr) : {};
+      
+      const res = await apiRequest('POST', '/api/pix/create', { orderBumps });
       const response = await res.json();
 
       if (response.success) {
@@ -79,7 +82,9 @@ export default function PaymentPixPage() {
 
   useEffect(() => {
     generatePix();
-    trackPurchase(39.87);
+    const totalStr = sessionStorage.getItem('checkoutTotal');
+    const total = totalStr ? parseFloat(totalStr) : 39.87;
+    trackPurchase(total);
   }, []);
 
   useEffect(() => {
@@ -113,8 +118,9 @@ export default function PaymentPixPage() {
               title: "Pagamento confirmado!",
               description: "Seu pedido foi processado com sucesso.",
             });
+            sessionStorage.setItem('mainPurchaseConfirmed', 'true');
             setTimeout(() => {
-              navigate(`/checkout/success?pix_payment_id=${pixData.paymentId}`);
+              navigate('/oferta/garrafa');
             }, 2000);
           } else if (data.status === 'expired' || data.status === 'cancelled') {
             setPaymentStatus(data.status);
