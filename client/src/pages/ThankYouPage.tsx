@@ -35,7 +35,7 @@ export default function ThankYouPage() {
     const items: OrderItem[] = [];
     
     const paymentMethod = sessionStorage.getItem('checkoutPaymentMethod');
-    const mainPrice = paymentMethod === 'pix' ? 39.87 : 48.24;
+    const mainPrice = paymentMethod === 'pix' ? 19.97 : 27.46;
     
     items.push({
       id: 'mini-esfregao',

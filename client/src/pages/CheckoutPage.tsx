@@ -84,7 +84,7 @@ export default function CheckoutPage() {
     segundaLancheira: false,
   });
 
-  const basePrice = paymentMethod === 'pix' ? 39.87 : 48.24;
+  const basePrice = paymentMethod === 'pix' ? 19.97 : 27.46;
   const orderBumpsTotal = 
     (orderBumps.miniPotes ? ORDER_BUMPS.miniPotes.price : 0) +
     (orderBumps.segundaLancheira ? ORDER_BUMPS.segundaLancheira.price : 0);
@@ -347,7 +347,7 @@ export default function CheckoutPage() {
                                 PIX
                               </span>
                               <Badge className="bg-green-500/20 text-green-400 border-green-500/50 text-xs">
-                                74% OFF
+                                78% OFF
                               </Badge>
                             </div>
                             <p className="text-xs sm:text-sm text-muted-foreground">
@@ -355,8 +355,8 @@ export default function CheckoutPage() {
                             </p>
                           </div>
                           <div className="text-right flex-shrink-0">
-                            <p className="text-xs text-muted-foreground line-through">R$158,76</p>
-                            <p className="text-lg sm:text-xl font-bold text-green-400">R$39,87</p>
+                            <p className="text-xs text-muted-foreground line-through">R$89,22</p>
+                            <p className="text-lg sm:text-xl font-bold text-green-400">R$19,97</p>
                           </div>
                         </div>
                         {paymentMethod === "pix" && (
@@ -392,8 +392,8 @@ export default function CheckoutPage() {
                             </p>
                           </div>
                           <div className="text-right flex-shrink-0">
-                            <p className="text-xs text-muted-foreground line-through">R$158,76</p>
-                            <p className="text-lg sm:text-xl font-bold text-purple-400">R$48,24</p>
+                            <p className="text-xs text-muted-foreground line-through">R$89,22</p>
+                            <p className="text-lg sm:text-xl font-bold text-purple-400">R$27,46</p>
                           </div>
                         </div>
                         {paymentMethod === "card" && (

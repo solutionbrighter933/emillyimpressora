@@ -144,7 +144,7 @@ export default function PaymentCardPage() {
   const [orderBumps, setOrderBumps] = useState<OrderBumps>({ miniPotes: false, segundaLancheira: false });
   const { toast } = useToast();
 
-  const basePrice = 48.24;
+  const basePrice = 27.46;
   const orderBumpsTotal = (orderBumps.miniPotes ? ORDER_BUMP_INFO.miniPotes.price : 0) + 
                           (orderBumps.segundaLancheira ? ORDER_BUMP_INFO.segundaLancheira.price : 0);
   const totalPrice = basePrice + orderBumpsTotal;
@@ -158,7 +158,7 @@ export default function PaymentCardPage() {
 
   useEffect(() => {
     const totalStr = sessionStorage.getItem('checkoutTotal');
-    const total = totalStr ? parseFloat(totalStr) : 48.24;
+    const total = totalStr ? parseFloat(totalStr) : 27.46;
     trackPurchase(total);
   }, []);
 
@@ -261,7 +261,7 @@ export default function PaymentCardPage() {
                   <p className="text-xs text-muted-foreground">High Tech</p>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-purple-400">R$48,24</p>
+                  <p className="font-bold text-purple-400">R$27,46</p>
                 </div>
               </div>
 
@@ -304,10 +304,10 @@ export default function PaymentCardPage() {
               )}
 
               <div className="border-t border-purple-500/30 pt-3 flex justify-between items-center">
-                <p className="font-bold">Total</p>
+                <p className="font-bold">Total <span className="text-xs text-purple-400">(69% OFF)</span></p>
                 <div className="text-right">
                   <p className="text-xl font-bold text-purple-400">R${totalPrice.toFixed(2).replace('.', ',')}</p>
-                  <p className="text-xs text-muted-foreground line-through">R$158,76</p>
+                  <p className="text-xs text-muted-foreground line-through">R$89,22</p>
                 </div>
               </div>
             </CardContent>

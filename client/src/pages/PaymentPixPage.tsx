@@ -60,7 +60,7 @@ export default function PaymentPixPage() {
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
 
-  const basePrice = 39.87;
+  const basePrice = 19.97;
   const orderBumpsTotal = (orderBumps.miniPotes ? ORDER_BUMP_INFO.miniPotes.price : 0) + 
                           (orderBumps.segundaLancheira ? ORDER_BUMP_INFO.segundaLancheira.price : 0);
   const totalPrice = basePrice + orderBumpsTotal;
@@ -133,7 +133,7 @@ export default function PaymentPixPage() {
 
   const confirmPayment = () => {
     const totalStr = sessionStorage.getItem('checkoutTotal');
-    const total = totalStr ? parseFloat(totalStr) : 39.87;
+    const total = totalStr ? parseFloat(totalStr) : 19.97;
     trackPurchase(total);
     sessionStorage.setItem('mainPurchaseConfirmed', 'true');
   };
@@ -295,7 +295,7 @@ export default function PaymentPixPage() {
                   <p className="text-xs text-muted-foreground">High Tech</p>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-green-400">R$39,87</p>
+                  <p className="font-bold text-green-400">R$19,97</p>
                 </div>
               </div>
 
@@ -338,10 +338,10 @@ export default function PaymentPixPage() {
               )}
 
               <div className="border-t border-green-500/30 pt-3 flex justify-between items-center">
-                <p className="font-bold">Total</p>
+                <p className="font-bold">Total <span className="text-xs text-green-400">(78% OFF)</span></p>
                 <div className="text-right">
                   <p className="text-xl font-bold text-green-400">R${totalPrice.toFixed(2).replace('.', ',')}</p>
-                  <p className="text-xs text-muted-foreground line-through">R$158,76</p>
+                  <p className="text-xs text-muted-foreground line-through">R$89,22</p>
                 </div>
               </div>
             </CardContent>

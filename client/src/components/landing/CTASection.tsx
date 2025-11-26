@@ -101,7 +101,7 @@ export default function CTASection() {
             </Badge>
             <Badge className="px-4 py-2 bg-gradient-to-r from-red-500 to-orange-500 text-white border-0">
               <Flame className="w-4 h-4 mr-1" />
-              <span className="font-bold">74% OFF</span>
+              <span className="font-bold">78% OFF no PIX</span>
             </Badge>
           </div>
 
@@ -115,8 +115,8 @@ export default function CTASection() {
 
           <div className="flex flex-col items-center gap-4 mb-10">
             <div className="flex items-baseline gap-2">
-              <span className="text-muted-foreground line-through text-xl">R$158,76</span>
-              <span className="text-5xl font-bold gradient-text">R$39,87</span>
+              <span className="text-muted-foreground line-through text-xl">R$89,22</span>
+              <span className="text-5xl font-bold gradient-text">R$19,97</span>
             </div>
             
             <motion.div

@@ -13,7 +13,7 @@ import { trackViewContent } from "@/lib/metaPixel";
 
 export default function LandingPage() {
   useEffect(() => {
-    trackViewContent('Mini Esfregão Portátil High Tech', 'mini_esfregao', 48.24);
+    trackViewContent('Mini Esfregão Portátil High Tech', 'mini_esfregao', 19.97);
   }, []);
 
   return (

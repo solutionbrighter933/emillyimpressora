@@ -104,7 +104,7 @@ export default function CheckoutSuccessPage() {
   useEffect(() => {
     if (paymentStatus === 'succeeded' && orderInfo && !purchaseTrackedRef.current) {
       purchaseTrackedRef.current = true;
-      const valueInReais = orderInfo.amountTotal ? orderInfo.amountTotal / 100 : 48.24;
+      const valueInReais = orderInfo.amountTotal ? orderInfo.amountTotal / 100 : 19.97;
       trackPurchase(valueInReais, 'mini_esfregao', 'Mini Esfregão Portátil High Tech');
     }
   }, [paymentStatus, orderInfo]);
@@ -387,7 +387,7 @@ export default function CheckoutSuccessPage() {
                     <p className="text-2xl font-bold gradient-text">
                       {orderInfo?.amountTotal 
                         ? `R$ ${(orderInfo.amountTotal / 100).toFixed(2).replace('.', ',')}`
-                        : 'R$ 48,24'
+                        : 'R$ 19,97'
                       }
                     </p>
                   </motion.div>
