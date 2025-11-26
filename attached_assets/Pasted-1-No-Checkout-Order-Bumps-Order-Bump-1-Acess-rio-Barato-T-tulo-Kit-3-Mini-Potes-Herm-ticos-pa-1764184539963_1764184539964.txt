@@ -1,0 +1,55 @@
+1. No Checkout (Order Bumps)
+Order Bump 1 (Acessório Barato):
+Título: Kit 3 Mini Potes Herméticos para Molhos
+Imagem: Foto dos potinhos com molho dentro (um barbecue, um de salada, etc).
+Copy: "Não coma comida seca! Mantenha o molho separado da salada ou carne e só misture na hora de comer. Evita vazamentos na bolsa."
+Preço: R$ 10,97
+Order Bump 2 (Lucro Puro ou Complemento):
+Titulo: Presenteie alguém! Leve uma segunda unidade da Lancheira Elétrica por 29,90!
+Preço: R$ 29,90
+2. Página de Upsell (Imediato após o 1º pagamento)
+O cliente pagou o Pix ou Cartão da lancheira. A página carrega:
+Headline (Topo, Vermelho e Piscando):
+🛑 ESPERE! NÃO FECHE ESTA PÁGINA AINDA!
+Sua compra principal foi recebida, mas temos um aviso importante...
+Imagem de Destaque:
+[Imagem da Garrafa Térmica mostrando o visor LED com a temperatura]
+Corpo da Venda:
+"Você já garantiu sua comida quentinha, mas cometerá o erro de beber água quente ou café frio?
+A maioria dos nossos clientes leva a Garrafa Térmica Inteligente junto. Ela tem um visor LED que mostra a temperatura exata ao toque.
+Mantém Gelado por 12h ❄️
+Mantém Café Quente por 8h ☕
+Design Premium que combina com sua lancheira.
+Oferta Única de Oportunidade: Como já estamos separando seu pedido, não vamos te cobrar o frete dessa unidade."
+Botão de Ação (CTA):
+[ SIM, QUERO ADICIONAR AO MEU PACOTE POR R$ 19,90 ]
+(Ao clicar, gera o código Pix instantaneamente)
+Link de Recusa (Pequeno, abaixo do botão):
+"Não, obrigado. Eu prefiro beber em garrafas de plástico comuns."
+3. Página de Downsell (Se clicar em "Não, obrigado" no Upsell)
+O cliente recusou a garrafa. Vamos tentar o produto digital com margem 100%.
+Headline:
+Tudo bem! Entendi que você não precisa da garrafa agora...
+Mas não quero que você sofra sem saber o que cozinhar para levar na sua nova lancheira.
+Corpo da Venda:
+"O maior problema de quem leva marmita é a falta de criatividade. Acaba comendo sempre a mesma coisa: frango grelhado e batata doce.
+Preparamos um E-book Exclusivo: Marmitas Fit & Práticas.
+São 50 receitas pensadas para serem aquecidas na lancheira elétrica (não ressecam e ficam suculentas).
+De ~~R$ 49,90~~ por um valor simbólico, apenas para cobrir os custos da plataforma."
+Botão de Ação (CTA):
+[ ADICIONAR E-BOOK AO PEDIDO POR APENAS R$ 14,90 ]
+(Gera Pix)
+Link de Recusa:
+"Não, eu já tenho receitas suficientes."
+4. Página de Obrigado (Thank You Page)
+Só aparece após aceitar o Downsell ou recusar o Downsell.
+Headline:
+🎉 Parabéns! Seu pedido foi confirmado com sucesso!
+Resumo:
+Listar itens principais comprados.
+Listar itens adicionais (Upsell/Downsell) se comprados.
+Status do Envio: "Estamos separando seus produtos..."
+💡 Dica de Ouro para Upsell via Pix
+Como o cliente precisa pagar um segundo Pix, a conversão cai drasticamente se você não deixar isso claro.
+No botão do Upsell e Downsell, coloque uma micro-copy embaixo:
+"Ao clicar, um novo código Pix promocional será gerado. Pague para garantir este item extra no mesmo frete."
