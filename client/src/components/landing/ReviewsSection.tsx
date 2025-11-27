@@ -29,7 +29,7 @@ const existingReviews = [
     username: "@acaettano_",
     instagramUrl: "https://www.instagram.com/acaettano_?igsh=aDJiaHBzMWdnbzZ6",
     avatar: profileAcaettano,
-    comment: "Gente, essa impressora é SENSACIONAL! Sou advogada e agora imprimo contratos na frente dos clientes pra assinatura na hora. A qualidade é incrível e não preciso mais de tinta. Já fechei vários negócios graças a ela. Super recomendo!",
+    comment: "Gente, essa impressora é SENSACIONAL! Trabalho com arte, faço designs online e agora imprimo meus trabalhos na hora pra mostrar pros clientes. A qualidade é incrível e não preciso mais de tinta. Já fechei vários negócios graças a ela. Super recomendo!",
     minutesAgo: 17,
     rating: 5,
   },
