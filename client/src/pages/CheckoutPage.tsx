@@ -84,7 +84,7 @@ export default function CheckoutPage() {
     duasImpressoras: false,
   });
 
-  const basePrice = paymentMethod === 'pix' ? 19.97 : 27.46;
+  const basePrice = paymentMethod === 'pix' ? 39.98 : 48.99;
   const orderBumpsTotal = 
     (orderBumps.papelTermico ? ORDER_BUMPS.papelTermico.price : 0) +
     (orderBumps.duasImpressoras ? ORDER_BUMPS.duasImpressoras.price : 0);
@@ -347,7 +347,7 @@ export default function CheckoutPage() {
                                 PIX
                               </span>
                               <Badge className="bg-green-500/20 text-green-400 border-green-500/50 text-xs">
-                                78% OFF
+                                55% OFF
                               </Badge>
                             </div>
                             <p className="text-xs sm:text-sm text-muted-foreground">
@@ -356,7 +356,7 @@ export default function CheckoutPage() {
                           </div>
                           <div className="text-right flex-shrink-0">
                             <p className="text-xs text-muted-foreground line-through">R$89,22</p>
-                            <p className="text-lg sm:text-xl font-bold text-green-400">R$19,97</p>
+                            <p className="text-lg sm:text-xl font-bold text-green-400">R$39,98</p>
                           </div>
                         </div>
                         {paymentMethod === "pix" && (
@@ -384,7 +384,7 @@ export default function CheckoutPage() {
                                 Cartão
                               </span>
                               <Badge className="bg-purple-500/20 text-purple-400 border-purple-500/50 text-xs">
-                                69% OFF
+                                45% OFF
                               </Badge>
                             </div>
                             <p className="text-xs sm:text-sm text-muted-foreground">
@@ -393,7 +393,7 @@ export default function CheckoutPage() {
                           </div>
                           <div className="text-right flex-shrink-0">
                             <p className="text-xs text-muted-foreground line-through">R$89,22</p>
-                            <p className="text-lg sm:text-xl font-bold text-purple-400">R$27,46</p>
+                            <p className="text-lg sm:text-xl font-bold text-purple-400">R$48,99</p>
                           </div>
                         </div>
                         {paymentMethod === "card" && (

@@ -34,7 +34,7 @@ export default function ThankYouPage() {
     const items: OrderItem[] = [];
     
     const paymentMethod = sessionStorage.getItem('checkoutPaymentMethod');
-    const mainPrice = paymentMethod === 'pix' ? 19.97 : 27.46;
+    const mainPrice = paymentMethod === 'pix' ? 39.98 : 48.99;
     
     items.push({
       id: 'impressora-termica',

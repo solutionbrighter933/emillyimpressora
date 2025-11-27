@@ -60,7 +60,7 @@ export default function PaymentPixPage() {
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
 
-  const basePrice = 19.97;
+  const basePrice = 39.98;
   const orderBumpsTotal = (orderBumps.papelTermico ? ORDER_BUMP_INFO.papelTermico.price : 0) + 
                           (orderBumps.duasImpressoras ? ORDER_BUMP_INFO.duasImpressoras.price : 0);
   const totalPrice = basePrice + orderBumpsTotal;
@@ -133,7 +133,7 @@ export default function PaymentPixPage() {
 
   const confirmPayment = () => {
     const totalStr = sessionStorage.getItem('checkoutTotal');
-    const total = totalStr ? parseFloat(totalStr) : 19.97;
+    const total = totalStr ? parseFloat(totalStr) : 39.98;
     trackPurchase(total);
     sessionStorage.setItem('mainPurchaseConfirmed', 'true');
   };
@@ -295,7 +295,7 @@ export default function PaymentPixPage() {
                   <p className="text-xs text-muted-foreground">Impressora Térmica Inkless</p>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-green-400">R$19,97</p>
+                  <p className="font-bold text-green-400">R$39,98</p>
                 </div>
               </div>
 
@@ -338,7 +338,7 @@ export default function PaymentPixPage() {
               )}
 
               <div className="border-t border-green-500/30 pt-3 flex justify-between items-center">
-                <p className="font-bold">Total <span className="text-xs text-green-400">(78% OFF)</span></p>
+                <p className="font-bold">Total <span className="text-xs text-green-400">(55% OFF)</span></p>
                 <div className="text-right">
                   <p className="text-xl font-bold text-green-400">R${totalPrice.toFixed(2).replace('.', ',')}</p>
                   <p className="text-xs text-muted-foreground line-through">R$89,22</p>

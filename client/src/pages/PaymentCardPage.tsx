@@ -144,7 +144,7 @@ export default function PaymentCardPage() {
   const [orderBumps, setOrderBumps] = useState<OrderBumps>({ papelTermico: false, duasImpressoras: false });
   const { toast } = useToast();
 
-  const basePrice = 27.46;
+  const basePrice = 48.99;
   const orderBumpsTotal = (orderBumps.papelTermico ? ORDER_BUMP_INFO.papelTermico.price : 0) + 
                           (orderBumps.duasImpressoras ? ORDER_BUMP_INFO.duasImpressoras.price : 0);
   const totalPrice = basePrice + orderBumpsTotal;
@@ -158,7 +158,7 @@ export default function PaymentCardPage() {
 
   useEffect(() => {
     const totalStr = sessionStorage.getItem('checkoutTotal');
-    const total = totalStr ? parseFloat(totalStr) : 27.46;
+    const total = totalStr ? parseFloat(totalStr) : 48.99;
     trackPurchase(total);
   }, []);
 
@@ -261,7 +261,7 @@ export default function PaymentCardPage() {
                   <p className="text-xs text-muted-foreground">Impressora Térmica Inkless</p>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-purple-400">R$27,46</p>
+                  <p className="font-bold text-purple-400">R$48,99</p>
                 </div>
               </div>
 
@@ -304,7 +304,7 @@ export default function PaymentCardPage() {
               )}
 
               <div className="border-t border-purple-500/30 pt-3 flex justify-between items-center">
-                <p className="font-bold">Total <span className="text-xs text-purple-400">(69% OFF)</span></p>
+                <p className="font-bold">Total <span className="text-xs text-purple-400">(45% OFF)</span></p>
                 <div className="text-right">
                   <p className="text-xl font-bold text-purple-400">R${totalPrice.toFixed(2).replace('.', ',')}</p>
                   <p className="text-xs text-muted-foreground line-through">R$89,22</p>

@@ -13,7 +13,7 @@ import { trackViewContent } from "@/lib/metaPixel";
 
 export default function LandingPage() {
   useEffect(() => {
-    trackViewContent('Mini Esfregão Portátil High Tech', 'mini_esfregao', 19.97);
+    trackViewContent('iDPRT MT610 - Impressora Térmica Inkless', 'impressora_termica', 39.98);
   }, []);
 
   return (

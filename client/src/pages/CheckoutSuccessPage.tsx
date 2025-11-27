@@ -104,7 +104,7 @@ export default function CheckoutSuccessPage() {
   useEffect(() => {
     if (paymentStatus === 'succeeded' && orderInfo && !purchaseTrackedRef.current) {
       purchaseTrackedRef.current = true;
-      const valueInReais = orderInfo.amountTotal ? orderInfo.amountTotal / 100 : 19.97;
+      const valueInReais = orderInfo.amountTotal ? orderInfo.amountTotal / 100 : 39.98;
       trackPurchase(valueInReais, 'impressora_termica', 'iDPRT MT610 - Impressora Térmica Inkless');
     }
   }, [paymentStatus, orderInfo]);
@@ -387,7 +387,7 @@ export default function CheckoutSuccessPage() {
                     <p className="text-2xl font-bold gradient-text">
                       {orderInfo?.amountTotal 
                         ? `R$ ${(orderInfo.amountTotal / 100).toFixed(2).replace('.', ',')}`
-                        : 'R$ 19,97'
+                        : 'R$ 39,98'
                       }
                     </p>
                   </motion.div>
