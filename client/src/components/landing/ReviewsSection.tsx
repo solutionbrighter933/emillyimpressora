@@ -19,6 +19,8 @@ import profileByaguerra from "@assets/Imagem do WhatsApp de 2025-11-25 à(s) 13.
 import profileAnnaDiaas from "@assets/Imagem do WhatsApp de 2025-11-25 à(s) 13.10.42_30151bad_1764087338850.jpg";
 import reviewPhoto1 from "@assets/impressoradepoimento3_1764206687777.png";
 import reviewPhoto2 from "@assets/impressoradepoimento4_1764206687775.png";
+import reviewPhoto3 from "@assets/impressoradepoimento_1764206811893.png";
+import reviewPhoto4 from "@assets/impressoradepoimento2_1764206811891.png";
 
 const existingReviews = [
   {
@@ -149,6 +151,7 @@ export default function ReviewsSection() {
   const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
   
   const firstReviewPhotos = [reviewPhoto1, reviewPhoto2];
+  const secondReviewPhotos = [reviewPhoto3, reviewPhoto4];
   const [signupData, setSignupData] = useState({
     email: "",
     phone: "",
@@ -282,7 +285,7 @@ export default function ReviewsSection() {
             >
               <ReviewCard 
                 review={review} 
-                photos={index === 0 ? firstReviewPhotos : undefined}
+                photos={index === 0 ? firstReviewPhotos : index === 1 ? secondReviewPhotos : undefined}
                 onPhotoClick={(photo) => setSelectedPhoto(photo)}
               />
             </motion.div>
