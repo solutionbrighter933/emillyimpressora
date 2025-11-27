@@ -47,7 +47,7 @@ const existingReviews = [
     username: "@anna.diaas_",
     instagramUrl: "https://www.instagram.com/anna.diaas_?igsh=MXY4NDY1emd4Z2Vwbg==",
     avatar: profileAnnaDiaas,
-    comment: "Dei de presente pro meu marido que é representante comercial e ele amou! Disse que nunca mais vai depender de lan house. Imprime notas fiscais e contratos no carro mesmo. O melhor é não gastar mais com tinta! Produto de qualidade e entrega super rápida!",
+    comment: "Dei de presente pro meu irmão que é representante comercial e ele amou! Disse que nunca mais vai depender de lan house. Imprime notas fiscais e contratos no carro mesmo. O melhor é não gastar mais com tinta! Produto de qualidade e entrega super rápida!",
     minutesAgo: 127,
     rating: 5,
   },
