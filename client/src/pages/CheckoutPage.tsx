@@ -558,9 +558,9 @@ export default function CheckoutPage() {
                     />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm">iDPRT MT610</p>
+                    <p className="font-semibold text-sm">Impressora Térmica Portátil</p>
                     <p className="text-xs text-muted-foreground truncate">
-                      Impressora Térmica Inkless
+                      iDPRT MT610 - Inkless
                     </p>
                     <p className="text-xs text-muted-foreground">Qtd: 1</p>
                   </div>

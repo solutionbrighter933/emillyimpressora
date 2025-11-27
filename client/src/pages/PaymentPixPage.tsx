@@ -291,8 +291,8 @@ export default function PaymentPixPage() {
                   />
                 </div>
                 <div className="flex-1">
-                  <p className="font-semibold text-sm">iDPRT MT610</p>
-                  <p className="text-xs text-muted-foreground">Impressora Térmica Inkless</p>
+                  <p className="font-semibold text-sm">Impressora Térmica Portátil</p>
+                  <p className="text-xs text-muted-foreground">iDPRT MT610 - Inkless</p>
                 </div>
                 <div className="text-right">
                   <p className="font-bold text-green-400">R$39,98</p>
