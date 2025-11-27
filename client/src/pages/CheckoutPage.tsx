@@ -46,7 +46,7 @@ import bundleImage from "@assets/orderbump1_1764208176686.png";
 const ORDER_BUMP = {
   id: 'kit-completo',
   title: 'Kit Completo Profissional',
-  description: 'Rolo de Folha A4 própria + Mini Power Bank + Estojo Original Profissional para guardar a Impressora',
+  description: 'Rolo de Papel Térmico A4 (50 folhas) + Mini Power Bank Portátil + Estojo de Proteção Premium',
   price: 19.99,
 };
 
