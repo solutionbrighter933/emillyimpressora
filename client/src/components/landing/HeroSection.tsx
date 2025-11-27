@@ -87,9 +87,9 @@ export default function HeroSection() {
           transition={{ duration: 0.8, delay: 0.3 }}
           className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 tracking-tight leading-tight"
         >
-          <span className="text-foreground">O Fim do Pano Sujo:</span>
+          <span className="text-foreground">A Impressora de Bolso que Imprime A4</span>
           <br />
-          <span className="gradient-text text-glow">Seque Vidros, Pias e Mesas Sem Tocar na Água!</span>
+          <span className="gradient-text text-glow">Sem Usar Uma Gota de Tinta</span>
         </motion.h1>
 
         </motion.div>
