@@ -15,14 +15,14 @@ import {
 import { useLocation } from "wouter";
 
 import productImage from "@assets/impressora6_1764205491632.png";
-import roboImage from "@assets/roboquelimpa_1764197663142.png";
+import bundleImage from "@assets/orderbump1_1764208176686.png";
 
 interface OrderItem {
   id: string;
   title: string;
   price: number;
   image?: string;
-  type: 'main' | 'orderbump' | 'upsell';
+  type: 'main' | 'orderbump';
 }
 
 export default function ThankYouPage() {
@@ -38,44 +38,24 @@ export default function ThankYouPage() {
     
     items.push({
       id: 'impressora-termica',
-      title: 'iDPRT MT610 - Impressora Térmica Inkless',
+      title: 'Impressora Térmica Portátil iDPRT MT610',
       price: mainPrice,
       image: productImage,
       type: 'main',
     });
 
-    const orderBumpsStr = sessionStorage.getItem('checkoutOrderBumps');
-    if (orderBumpsStr) {
-      const orderBumps = JSON.parse(orderBumpsStr);
-      if (orderBumps.papelTermico) {
+    const orderBumpStr = sessionStorage.getItem('checkoutOrderBump');
+    if (orderBumpStr) {
+      const orderBump = JSON.parse(orderBumpStr);
+      if (orderBump) {
         items.push({
-          id: 'papel-termico',
-          title: '50 Folhas Papel Térmico A4',
-          price: 14.90,
+          id: 'kit-completo',
+          title: 'Kit Completo Profissional',
+          price: 19.99,
+          image: bundleImage,
           type: 'orderbump',
         });
       }
-      if (orderBumps.duasImpressoras) {
-        items.push({
-          id: 'duas-impressoras',
-          title: '1 Impressora Extra',
-          price: 49.99,
-          image: productImage,
-          type: 'orderbump',
-        });
-      }
-    }
-
-    const upsellAccepted = sessionStorage.getItem('upsellAccepted');
-    const upsellPaid = sessionStorage.getItem('upsellPaid');
-    if (upsellAccepted === 'true' && upsellPaid === 'true') {
-      items.push({
-        id: 'robo-aspirador',
-        title: 'Robô Aspirador Sweeping Robot',
-        price: 39.99,
-        image: roboImage,
-        type: 'upsell',
-      });
     }
 
     setOrderItems(items);
@@ -85,8 +65,7 @@ export default function ThankYouPage() {
   const getTypeLabel = (type: string) => {
     switch(type) {
       case 'main': return 'Produto Principal';
-      case 'orderbump': return 'Adicional';
-      case 'upsell': return 'Oferta Especial';
+      case 'orderbump': return 'Kit Adicional';
       default: return '';
     }
   };
@@ -95,7 +74,6 @@ export default function ThankYouPage() {
     switch(type) {
       case 'main': return 'bg-green-500/20 text-green-400';
       case 'orderbump': return 'bg-orange-500/20 text-orange-400';
-      case 'upsell': return 'bg-purple-500/20 text-purple-400';
       default: return 'bg-gray-500/20 text-gray-400';
     }
   };

@@ -143,7 +143,7 @@ export default function PaymentPixPage() {
               description: "Seu pedido foi processado com sucesso.",
             });
             setTimeout(() => {
-              navigate('/oferta/garrafa');
+              navigate('/obrigado');
             }, 2000);
           } else if (data.status === 'expired' || data.status === 'cancelled') {
             setPaymentStatus(data.status);
@@ -203,7 +203,7 @@ export default function PaymentPixPage() {
           description: "Seu pedido foi processado com sucesso.",
         });
         setTimeout(() => {
-          navigate('/oferta/garrafa');
+          navigate('/obrigado');
         }, 2000);
       } else if (data.status === 'expired' || data.status === 'cancelled') {
         setPaymentStatus(data.status);

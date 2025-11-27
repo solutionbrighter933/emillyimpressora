@@ -71,7 +71,7 @@ function CheckoutForm({ clientSecret }: { clientSecret: string }) {
         description: "Seu pedido foi processado com sucesso.",
       });
       sessionStorage.setItem('mainPurchaseConfirmed', 'true');
-      navigate('/oferta/garrafa');
+      navigate('/obrigado');
     } else {
       setIsLoading(false);
     }
