@@ -4,21 +4,18 @@ import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClie
 import { createPixPayment, getPixPaymentStatus } from "./pixgoClient";
 
 const PRODUCT_PRICES = {
-  pix: 1997,
-  card: 2746,
+  pix: 3998,
+  card: 4899,
 };
 
-const ORDER_BUMP_PRICES = {
-  'refil-esponja': 990,
-  'dois-esfregoes': 1999,
-};
+const ORDER_BUMP_PRICE = 1999;
 
 const UPSELL_PRICES: Record<string, number> = {
   'robo-aspirador': 3999,
 };
 
-const PRODUCT_NAME = 'Mini Esfregão Portátil High Tech';
-const PRODUCT_DESCRIPTION = 'Esfregão portátil com mecanismo de auto-secagem push-pull';
+const PRODUCT_NAME = 'Impressora Térmica Portátil iDPRT MT610';
+const PRODUCT_DESCRIPTION = 'Impressora térmica portátil A4 Bluetooth sem tinta';
 
 export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/stripe/config', async (_req: Request, res: Response) => {
@@ -83,15 +80,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/checkout/create-payment-intent', async (req: Request, res: Response) => {
     try {
-      const { address, paymentMethod, orderBumps } = req.body;
+      const { address, paymentMethod, orderBump } = req.body;
 
       let amount = paymentMethod === 'pix' ? PRODUCT_PRICES.pix : PRODUCT_PRICES.card;
       
-      if (orderBumps?.refilEsponja) {
-        amount += ORDER_BUMP_PRICES['refil-esponja'];
-      }
-      if (orderBumps?.doisEsfregoes) {
-        amount += ORDER_BUMP_PRICES['dois-esfregoes'];
+      if (orderBump) {
+        amount += ORDER_BUMP_PRICE;
       }
       
       const stripe = await getUncachableStripeClient();
@@ -110,7 +104,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           rua: address?.rua || '',
           numero: address?.numero || '',
           complemento: address?.complemento || '',
-          orderBumps: JSON.stringify(orderBumps || {}),
+          orderBump: orderBump ? 'true' : 'false',
         },
       });
 
@@ -163,16 +157,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/pix/create', async (req: Request, res: Response) => {
     try {
-      const { orderBumps } = req.body;
+      const { orderBump } = req.body;
       const externalId = `alimosty_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 
       let amountInCents = PRODUCT_PRICES.pix;
       
-      if (orderBumps?.refilEsponja) {
-        amountInCents += ORDER_BUMP_PRICES['refil-esponja'];
-      }
-      if (orderBumps?.doisEsfregoes) {
-        amountInCents += ORDER_BUMP_PRICES['dois-esfregoes'];
+      if (orderBump) {
+        amountInCents += ORDER_BUMP_PRICE;
       }
       
       const amountInReais = amountInCents / 100;

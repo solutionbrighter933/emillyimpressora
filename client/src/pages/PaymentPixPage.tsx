@@ -21,19 +21,12 @@ import { trackPurchase } from "@/lib/metaPixel";
 
 import productImage from "@assets/impressora6_1764205491632.png";
 import pixLogo from "@assets/logo_pix_1764041662452.png";
-import papelTermicoImage from "@assets/impressora3_1764205491637.png";
+import bundleImage from "@assets/orderbump1_1764208176686.png";
 
 const ORDER_BUMP_INFO = {
-  papelTermico: {
-    title: '50 Folhas Papel Térmico A4',
-    price: 14.90,
-    image: papelTermicoImage,
-  },
-  duasImpressoras: {
-    title: '1 Impressora Extra',
-    price: 49.99,
-    image: productImage,
-  },
+  title: 'Kit Completo Profissional',
+  price: 19.99,
+  image: bundleImage,
 };
 
 interface PixPaymentData {
@@ -41,11 +34,6 @@ interface PixPaymentData {
   pixCode: string;
   amount: number;
   expiresAt: string;
-}
-
-interface OrderBumps {
-  papelTermico: boolean;
-  duasImpressoras: boolean;
 }
 
 export default function PaymentPixPage() {
@@ -56,19 +44,18 @@ export default function PaymentPixPage() {
   const [timeLeft, setTimeLeft] = useState(1200);
   const [paymentStatus, setPaymentStatus] = useState<'pending' | 'completed' | 'expired' | 'cancelled'>('pending');
   const [error, setError] = useState<string | null>(null);
-  const [orderBumps, setOrderBumps] = useState<OrderBumps>({ papelTermico: false, duasImpressoras: false });
+  const [orderBump, setOrderBump] = useState(false);
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
 
   const basePrice = 39.98;
-  const orderBumpsTotal = (orderBumps.papelTermico ? ORDER_BUMP_INFO.papelTermico.price : 0) + 
-                          (orderBumps.duasImpressoras ? ORDER_BUMP_INFO.duasImpressoras.price : 0);
-  const totalPrice = basePrice + orderBumpsTotal;
+  const orderBumpTotal = orderBump ? ORDER_BUMP_INFO.price : 0;
+  const totalPrice = basePrice + orderBumpTotal;
 
   useEffect(() => {
-    const orderBumpsStr = sessionStorage.getItem('checkoutOrderBumps');
-    if (orderBumpsStr) {
-      setOrderBumps(JSON.parse(orderBumpsStr));
+    const orderBumpStr = sessionStorage.getItem('checkoutOrderBump');
+    if (orderBumpStr) {
+      setOrderBump(JSON.parse(orderBumpStr));
     }
   }, []);
 
@@ -76,10 +63,10 @@ export default function PaymentPixPage() {
     setIsLoading(true);
     setError(null);
     try {
-      const orderBumpsStr = sessionStorage.getItem('checkoutOrderBumps');
-      const orderBumps = orderBumpsStr ? JSON.parse(orderBumpsStr) : {};
+      const orderBumpStr = sessionStorage.getItem('checkoutOrderBump');
+      const orderBump = orderBumpStr ? JSON.parse(orderBumpStr) : false;
       
-      const res = await apiRequest('POST', '/api/pix/create', { orderBumps });
+      const res = await apiRequest('POST', '/api/pix/create', { orderBump });
       const response = await res.json();
 
       if (response.success) {
@@ -299,40 +286,21 @@ export default function PaymentPixPage() {
                 </div>
               </div>
 
-              {orderBumps.papelTermico && (
+              {orderBump && (
                 <div className="flex gap-3 items-center border-t border-green-500/20 pt-3">
                   <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-orange-500/20 to-amber-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
                     <img 
-                      src={ORDER_BUMP_INFO.papelTermico.image} 
-                      alt="Papel Térmico" 
+                      src={ORDER_BUMP_INFO.image} 
+                      alt="Kit Completo" 
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="flex-1">
-                    <p className="font-semibold text-sm">{ORDER_BUMP_INFO.papelTermico.title}</p>
-                    <p className="text-xs text-orange-400">Oferta Especial</p>
+                    <p className="font-semibold text-sm">{ORDER_BUMP_INFO.title}</p>
+                    <p className="text-xs text-orange-400">Super Combo</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-orange-400">+R${ORDER_BUMP_INFO.papelTermico.price.toFixed(2).replace('.', ',')}</p>
-                  </div>
-                </div>
-              )}
-
-              {orderBumps.duasImpressoras && (
-                <div className="flex gap-3 items-center border-t border-green-500/20 pt-3">
-                  <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-pink-500/20 to-rose-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                    <img 
-                      src={ORDER_BUMP_INFO.duasImpressoras.image} 
-                      alt="Impressora Extra" 
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="flex-1">
-                    <p className="font-semibold text-sm">{ORDER_BUMP_INFO.duasImpressoras.title}</p>
-                    <p className="text-xs text-pink-400">Oferta Especial</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-bold text-pink-400">+R${ORDER_BUMP_INFO.duasImpressoras.price.toFixed(2).replace('.', ',')}</p>
+                    <p className="font-bold text-orange-400">+R${ORDER_BUMP_INFO.price.toFixed(2).replace('.', ',')}</p>
                   </div>
                 </div>
               )}

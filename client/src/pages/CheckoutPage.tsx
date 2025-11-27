@@ -41,21 +41,13 @@ import {
 
 import productImage from "@assets/impressora6_1764205491632.png";
 import pagSeguroLogo from "@assets/ijoij_1764039262094.png";
-import papelTermicoImage from "@assets/impressora3_1764205491637.png";
+import bundleImage from "@assets/orderbump1_1764208176686.png";
 
-const ORDER_BUMPS = {
-  papelTermico: {
-    id: 'papel-termico',
-    title: 'Pacote Extra de Papel Térmico A4 (Essencial)',
-    description: 'O papel térmico é o único consumível! Garanta já 50 folhas extras por R$ 14,90 e não pague frete depois.',
-    price: 14.90,
-  },
-  duasImpressoras: {
-    id: 'duas-impressoras',
-    title: 'Leve mais 1 Impressora por R$49,99!',
-    description: 'OFERTA IMPERDÍVEL! Uma para casa e outra para o escritório! Tenha sempre uma impressora onde precisar.',
-    price: 49.99,
-  },
+const ORDER_BUMP = {
+  id: 'kit-completo',
+  title: 'Kit Completo Profissional',
+  description: 'Rolo de Folha A4 própria + Mini Power Bank + Estojo Original Profissional para guardar a Impressora',
+  price: 19.99,
 };
 
 const brazilianStates = [
@@ -79,20 +71,15 @@ type AddressFormData = z.infer<typeof addressSchema>;
 export default function CheckoutPage() {
   const [, navigate] = useLocation();
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "card">("pix");
-  const [orderBumps, setOrderBumps] = useState({
-    papelTermico: false,
-    duasImpressoras: false,
-  });
+  const [orderBump, setOrderBump] = useState(false);
 
   const basePrice = paymentMethod === 'pix' ? 39.98 : 48.99;
-  const orderBumpsTotal = 
-    (orderBumps.papelTermico ? ORDER_BUMPS.papelTermico.price : 0) +
-    (orderBumps.duasImpressoras ? ORDER_BUMPS.duasImpressoras.price : 0);
-  const totalPrice = basePrice + orderBumpsTotal;
+  const orderBumpTotal = orderBump ? ORDER_BUMP.price : 0;
+  const totalPrice = basePrice + orderBumpTotal;
 
   useEffect(() => {
     trackInitiateCheckout(totalPrice, 1);
-  }, [paymentMethod, orderBumps]);
+  }, [paymentMethod, orderBump]);
 
   const form = useForm<AddressFormData>({
     resolver: zodResolver(addressSchema),
@@ -110,7 +97,7 @@ export default function CheckoutPage() {
   const onSubmit = (data: AddressFormData) => {
     sessionStorage.setItem('checkoutAddress', JSON.stringify(data));
     sessionStorage.setItem('checkoutPaymentMethod', paymentMethod);
-    sessionStorage.setItem('checkoutOrderBumps', JSON.stringify(orderBumps));
+    sessionStorage.setItem('checkoutOrderBump', JSON.stringify(orderBump));
     sessionStorage.setItem('checkoutTotal', totalPrice.toFixed(2));
     trackAddPaymentInfo(paymentMethod === 'pix' ? 'PIX' : 'Credit Card');
     if (paymentMethod === "pix") {
@@ -406,103 +393,55 @@ export default function CheckoutPage() {
                   </CardContent>
                 </Card>
 
-                <Card className="border-2 border-dashed border-orange-500/50 bg-gradient-to-r from-orange-500/10 to-pink-500/10">
+                <Card className="border-2 border-dashed border-orange-500/50 bg-gradient-to-r from-orange-500/10 to-amber-500/10">
                   <CardHeader className="pb-2">
                     <CardTitle className="flex items-center gap-2 text-base sm:text-lg text-orange-400">
                       <Gift className="w-5 h-5 flex-shrink-0" />
-                      Ofertas Especiais
+                      Oferta Especial
                     </CardTitle>
                     <p className="text-xs text-muted-foreground">Adicione ao seu pedido com desconto exclusivo!</p>
                   </CardHeader>
-                  <CardContent className="space-y-3">
+                  <CardContent>
                     <label
                       className={`relative flex flex-col rounded-lg border-2 p-3 cursor-pointer transition-all ${
-                        orderBumps.papelTermico
+                        orderBump
                           ? "border-orange-500 bg-orange-500/10"
                           : "border-border hover:border-orange-500/50"
                       }`}
-                      data-testid="orderbump-papel-termico"
+                      data-testid="orderbump-kit-completo"
                     >
                       <div className="flex items-start gap-3 w-full mb-3">
                         <Checkbox
-                          checked={orderBumps.papelTermico}
-                          onCheckedChange={(checked) => 
-                            setOrderBumps(prev => ({ ...prev, papelTermico: checked as boolean }))
-                          }
+                          checked={orderBump}
+                          onCheckedChange={(checked) => setOrderBump(checked as boolean)}
                           className="mt-1 border-orange-500 data-[state=checked]:bg-orange-500"
                         />
                         <img 
-                          src={papelTermicoImage} 
-                          alt="Papel Térmico A4" 
-                          className="w-full max-w-[200px] h-auto object-cover rounded-lg mx-auto"
+                          src={bundleImage} 
+                          alt="Kit Completo Profissional" 
+                          className="w-full max-w-[250px] h-auto object-cover rounded-lg mx-auto"
                         />
                       </div>
                       <div className="pl-7">
                         <div className="flex flex-wrap items-center gap-2 mb-1">
                           <Plus className="w-4 h-4 text-orange-400 flex-shrink-0" />
                           <span className="font-semibold text-sm">
-                            {ORDER_BUMPS.papelTermico.title}
+                            {ORDER_BUMP.title}
                           </span>
                           <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/50 text-xs">
-                            SEM FRETE
+                            SUPER COMBO
                           </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground mb-2">
-                          {ORDER_BUMPS.papelTermico.description}
+                          {ORDER_BUMP.description}
                         </p>
                         <p className="text-lg font-bold text-orange-400">
-                          +R${ORDER_BUMPS.papelTermico.price.toFixed(2).replace('.', ',')}
+                          +R${ORDER_BUMP.price.toFixed(2).replace('.', ',')}
                         </p>
                       </div>
-                      {orderBumps.papelTermico && (
+                      {orderBump && (
                         <div className="absolute top-2 right-2">
                           <Check className="w-4 h-4 text-orange-400" />
-                        </div>
-                      )}
-                    </label>
-
-                    <label
-                      className={`relative flex flex-col rounded-lg border-2 p-3 cursor-pointer transition-all ${
-                        orderBumps.duasImpressoras
-                          ? "border-pink-500 bg-pink-500/10"
-                          : "border-border hover:border-pink-500/50"
-                      }`}
-                      data-testid="orderbump-duas-impressoras"
-                    >
-                      <div className="flex items-start gap-3 w-full mb-3">
-                        <Checkbox
-                          checked={orderBumps.duasImpressoras}
-                          onCheckedChange={(checked) => 
-                            setOrderBumps(prev => ({ ...prev, duasImpressoras: checked as boolean }))
-                          }
-                          className="mt-1 border-pink-500 data-[state=checked]:bg-pink-500"
-                        />
-                        <img 
-                          src={productImage} 
-                          alt="Impressora Térmica Portátil" 
-                          className="w-full max-w-[200px] h-auto object-cover rounded-lg mx-auto"
-                        />
-                      </div>
-                      <div className="pl-7">
-                        <div className="flex flex-wrap items-center gap-2 mb-1">
-                          <Gift className="w-4 h-4 text-pink-400 flex-shrink-0" />
-                          <span className="font-semibold text-sm">
-                            {ORDER_BUMPS.duasImpressoras.title}
-                          </span>
-                          <Badge className="bg-pink-500/20 text-pink-400 border-pink-500/50 text-xs">
-                            OFERTA
-                          </Badge>
-                        </div>
-                        <p className="text-xs text-muted-foreground mb-2">
-                          {ORDER_BUMPS.duasImpressoras.description}
-                        </p>
-                        <p className="text-lg font-bold text-pink-400">
-                          +R${ORDER_BUMPS.duasImpressoras.price.toFixed(2).replace('.', ',')}
-                        </p>
-                      </div>
-                      {orderBumps.duasImpressoras && (
-                        <div className="absolute top-2 right-2">
-                          <Check className="w-4 h-4 text-pink-400" />
                         </div>
                       )}
                     </label>
@@ -573,19 +512,11 @@ export default function CheckoutPage() {
                       R${basePrice.toFixed(2).replace('.', ',')}
                     </span>
                   </div>
-                  {orderBumps.papelTermico && (
+                  {orderBump && (
                     <div className="flex justify-between text-sm gap-2">
-                      <span className="text-orange-400">+ 50 Folhas Térmicas</span>
+                      <span className="text-orange-400">+ Kit Completo</span>
                       <span className="text-orange-400">
-                        R${ORDER_BUMPS.papelTermico.price.toFixed(2).replace('.', ',')}
-                      </span>
-                    </div>
-                  )}
-                  {orderBumps.duasImpressoras && (
-                    <div className="flex justify-between text-sm gap-2">
-                      <span className="text-pink-400">+ 1 Impressora Extra</span>
-                      <span className="text-pink-400">
-                        R${ORDER_BUMPS.duasImpressoras.price.toFixed(2).replace('.', ',')}
+                        R${ORDER_BUMP.price.toFixed(2).replace('.', ',')}
                       </span>
                     </div>
                   )}
