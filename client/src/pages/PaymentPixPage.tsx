@@ -365,31 +365,9 @@ export default function PaymentPixPage() {
 
                   {paymentStatus === 'pending' && (
                     <>
-                      {pixData.qrCodeBase64 && (
-                        <div className="flex flex-col items-center">
-                          <p className="text-sm text-muted-foreground text-center font-medium mb-3">
-                            Escaneie o QR Code:
-                          </p>
-                          <div className="bg-white p-3 rounded-xl">
-                            <img 
-                              src={`data:image/png;base64,${pixData.qrCodeBase64}`}
-                              alt="QR Code PIX"
-                              className="w-48 h-48"
-                              data-testid="img-qr-code"
-                            />
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="flex items-center gap-2 my-2">
-                        <div className="flex-1 h-px bg-border" />
-                        <span className="text-xs text-muted-foreground">ou</span>
-                        <div className="flex-1 h-px bg-border" />
-                      </div>
-
                       <div className="space-y-2">
                         <p className="text-sm text-muted-foreground text-center font-medium">
-                          Copie o código PIX Copia e Cola:
+                          Copie o código PIX abaixo:
                         </p>
                         <div className="relative">
                           <Input 
@@ -412,8 +390,8 @@ export default function PaymentPixPage() {
 
                       <div className="text-center text-xs text-muted-foreground space-y-1">
                         <p>1. Abra o app do seu banco</p>
-                        <p>2. Escaneie o QR Code ou cole o código PIX</p>
-                        <p>3. Confirme o pagamento</p>
+                        <p>2. Escolha pagar com PIX Copia e Cola</p>
+                        <p>3. Cole o código e confirme o pagamento</p>
                       </div>
 
                       <Button
