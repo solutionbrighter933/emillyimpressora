@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Star, Camera, Send, Instagram } from "lucide-react";
+import { Star, Camera, Send, Instagram, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,6 +17,8 @@ import { useToast } from "@/hooks/use-toast";
 import profileAcaettano from "@assets/Imagem do WhatsApp de 2025-11-25 à(s) 13.10.41_6625a740_1764087338846.jpg";
 import profileByaguerra from "@assets/Imagem do WhatsApp de 2025-11-25 à(s) 13.10.41_8da7cfb8_1764087338848.jpg";
 import profileAnnaDiaas from "@assets/Imagem do WhatsApp de 2025-11-25 à(s) 13.10.42_30151bad_1764087338850.jpg";
+import reviewPhoto1 from "@assets/impressoradepoimento3_1764206687777.png";
+import reviewPhoto2 from "@assets/impressoradepoimento4_1764206687775.png";
 
 const existingReviews = [
   {
@@ -65,7 +67,15 @@ function StarRating({ rating }: { rating: number }) {
   );
 }
 
-function ReviewCard({ review }: { review: typeof existingReviews[0] }) {
+function ReviewCard({ 
+  review, 
+  photos,
+  onPhotoClick 
+}: { 
+  review: typeof existingReviews[0];
+  photos?: string[];
+  onPhotoClick?: (photo: string) => void;
+}) {
   const formatRelativeTime = (minutesAgo: number) => {
     if (minutesAgo < 60) {
       return `há ${minutesAgo} minutos`;
@@ -109,6 +119,24 @@ function ReviewCard({ review }: { review: typeof existingReviews[0] }) {
         <p className="text-sm text-muted-foreground leading-relaxed">
           {review.comment}
         </p>
+        {photos && photos.length > 0 && (
+          <div className="flex gap-2 mt-3">
+            {photos.map((photo, index) => (
+              <button
+                key={index}
+                onClick={() => onPhotoClick?.(photo)}
+                className="w-16 h-16 rounded-md overflow-hidden border border-border/50 hover:border-pink-500/50 transition-all cursor-pointer"
+                data-testid={`review-photo-${index}`}
+              >
+                <img
+                  src={photo}
+                  alt={`Foto do produto ${index + 1}`}
+                  className="w-full h-full object-cover"
+                />
+              </button>
+            ))}
+          </div>
+        )}
       </CardContent>
     </Card>
   );
@@ -118,6 +146,9 @@ export default function ReviewsSection() {
   const { toast } = useToast();
   const [showForm, setShowForm] = useState(false);
   const [showSignupDialog, setShowSignupDialog] = useState(false);
+  const [selectedPhoto, setSelectedPhoto] = useState<string | null>(null);
+  
+  const firstReviewPhotos = [reviewPhoto1, reviewPhoto2];
   const [signupData, setSignupData] = useState({
     email: "",
     phone: "",
@@ -249,7 +280,11 @@ export default function ReviewsSection() {
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: index * 0.1 }}
             >
-              <ReviewCard review={review} />
+              <ReviewCard 
+                review={review} 
+                photos={index === 0 ? firstReviewPhotos : undefined}
+                onPhotoClick={(photo) => setSelectedPhoto(photo)}
+              />
             </motion.div>
           ))}
         </div>
@@ -512,6 +547,31 @@ export default function ReviewsSection() {
                 {isSigningUp ? "Processando..." : "Continuar"}
               </Button>
             </form>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!selectedPhoto} onOpenChange={() => setSelectedPhoto(null)}>
+        <DialogContent className="max-w-2xl p-0 bg-background/95 backdrop-blur-sm border-border overflow-hidden" aria-describedby={undefined}>
+          <VisuallyHidden>
+            <DialogTitle>Foto do depoimento</DialogTitle>
+          </VisuallyHidden>
+          <div className="relative">
+            <button
+              onClick={() => setSelectedPhoto(null)}
+              className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/50 hover:bg-black/70 flex items-center justify-center transition-colors"
+              data-testid="button-close-photo"
+            >
+              <X className="w-5 h-5 text-white" />
+            </button>
+            {selectedPhoto && (
+              <img
+                src={selectedPhoto}
+                alt="Foto do produto"
+                className="w-full h-auto max-h-[80vh] object-contain"
+                data-testid="img-photo-preview"
+              />
+            )}
           </div>
         </DialogContent>
       </Dialog>
