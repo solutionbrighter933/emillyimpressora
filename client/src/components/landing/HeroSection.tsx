@@ -166,9 +166,7 @@ export default function HeroSection() {
         className="relative z-20 text-center mb-6"
       >
         <h2 className="text-xl sm:text-2xl md:text-3xl font-bold tracking-tight">
-          <span className="bg-gradient-to-r from-purple-400 via-pink-500 to-orange-400 bg-clip-text text-transparent drop-shadow-sm">
-            iDPRT MT610 - Impressora Térmica
-          </span>
+          <span className="bg-gradient-to-r from-purple-400 via-pink-500 to-orange-400 bg-clip-text text-transparent drop-shadow-sm">Impressora Térmica</span>
           <br />
           <span className="text-2xl sm:text-3xl md:text-4xl bg-gradient-to-r from-orange-300 via-yellow-200 to-orange-300 bg-clip-text text-transparent font-extrabold tracking-wide uppercase">INKLESS EDITION</span>
         </h2>
