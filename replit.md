@@ -60,18 +60,25 @@ Preferred communication style: Simple, everyday language.
 
 ### Payment Processing
 
-**Stripe Integration**
+**PIX via EvoPay** (`server/evoPayClient.ts`)
+- EvoPay API integration for PIX payments (https://pix.evopay.cash/v1)
+- API Key stored securely in EVOPAY_API_KEY secret
+- Returns QR Code image (base64) and PIX copia e cola code
+- Status polling every 5 seconds to verify payment completion
+- Status values: PENDING, COMPLETED, CANCELED
+
+**Stripe Integration for Card Payments**
 - Dynamic credential loading via Replit Connectors API (`server/stripeClient.ts`)
 - Environment-aware configuration (development vs. production keys)
-- Webhook handling prepared in `server/webhookHandlers.ts` for payment confirmation
-- Checkout flow creates Stripe sessions with product metadata and redirects to success page
+- Payment Intent API for card processing
 
 **Payment Flow**
 1. User selects payment method on checkout page (PIX or Card)
 2. Enters shipping address with Brazilian state/city fields
-3. Creates Stripe checkout session via API
-4. Redirects to Stripe-hosted payment page
-5. Returns to success page with session ID query parameter
+3. For PIX: Creates EvoPay transaction, displays QR Code and copia e cola
+4. For Card: Creates Stripe Payment Intent, processes card on page
+5. Meta Pixel Purchase event fires on payment confirmation
+6. Redirects to thank you page with order summary
 
 ### Database Schema
 

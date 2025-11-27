@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
-import { createPixPayment, getPixPaymentStatus } from "./pixgoClient";
+import { createEvoPayPixPayment, getEvoPayPixStatus, mapEvoPayStatus } from "./evoPayClient";
 
 const PRODUCT_PRICES = {
   pix: 3998,
@@ -9,10 +9,6 @@ const PRODUCT_PRICES = {
 };
 
 const ORDER_BUMP_PRICE = 1999;
-
-const UPSELL_PRICES: Record<string, number> = {
-  'robo-aspirador': 3999,
-};
 
 const PRODUCT_NAME = 'Impressora Térmica Portátil iDPRT MT610';
 const PRODUCT_DESCRIPTION = 'Impressora térmica portátil A4 Bluetooth sem tinta';
@@ -157,8 +153,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/pix/create', async (req: Request, res: Response) => {
     try {
-      const { orderBump } = req.body;
-      const externalId = `alimosty_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      const { orderBump, customerName, customerEmail, customerDocument } = req.body;
 
       let amountInCents = PRODUCT_PRICES.pix;
       
@@ -168,27 +163,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const amountInReais = amountInCents / 100;
 
-      const result = await createPixPayment({
+      const result = await createEvoPayPixPayment({
         amount: amountInReais,
-        description: PRODUCT_NAME,
-        external_id: externalId,
+        payerName: customerName,
+        payerEmail: customerEmail,
+        payerDocument: customerDocument,
       });
 
       if (!result.success || !result.data) {
-        console.error('PixGo error:', result);
+        console.error('EvoPay error:', result);
         return res.status(400).json({ 
-          error: result.message || 'Erro ao criar pagamento PIX',
+          error: 'Erro ao criar pagamento PIX',
           details: result.error
         });
       }
 
       res.status(201).json({
         success: true,
-        paymentId: result.data.payment_id,
-        pixCode: result.data.qr_code,
+        paymentId: result.data.id,
+        pixCode: result.data.qrCodeText,
+        qrCodeBase64: result.data.qrCodeBase64,
+        qrCodeUrl: result.data.qrCodeUrl,
         amount: result.data.amount,
-        expiresAt: result.data.expires_at,
-        createdAt: result.data.created_at,
         totalAmount: amountInCents,
       });
     } catch (error: any) {
@@ -201,72 +197,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { paymentId } = req.params;
       
-      const result = await getPixPaymentStatus(paymentId);
+      const result = await getEvoPayPixStatus(paymentId);
 
       if (!result.success || !result.data) {
         return res.status(400).json({ 
-          error: result.message || 'Erro ao verificar status',
+          error: 'Erro ao verificar status',
           details: result.error
         });
       }
 
       res.json({
         success: true,
-        status: result.data.status,
-        paymentId: result.data.payment_id,
+        status: mapEvoPayStatus(result.data.status),
+        paymentId: result.data.id,
         amount: result.data.amount,
+        payerName: result.data.payerName,
       });
     } catch (error: any) {
       console.error('Error checking PIX status:', error);
-      res.status(500).json({ error: error.message });
-    }
-  });
-
-  app.post('/api/pix/create-upsell', async (req: Request, res: Response) => {
-    try {
-      const { product } = req.body;
-
-      if (!product) {
-        return res.status(400).json({ error: 'Product is required' });
-      }
-
-      const priceInCents = UPSELL_PRICES[product];
-      if (!priceInCents) {
-        return res.status(400).json({ error: 'Invalid product' });
-      }
-
-      const externalId = `upsell_${product}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-
-      const productNames: Record<string, string> = {
-        'robo-aspirador': 'Robô Aspirador Sweeping Robot',
-      };
-
-      const amountInReais = priceInCents / 100;
-
-      const result = await createPixPayment({
-        amount: amountInReais,
-        description: productNames[product] || 'Produto Adicional',
-        external_id: externalId,
-      });
-
-      if (!result.success || !result.data) {
-        console.error('PixGo upsell error:', result);
-        return res.status(400).json({ 
-          error: result.message || 'Erro ao criar pagamento PIX',
-          details: result.error
-        });
-      }
-
-      res.status(201).json({
-        success: true,
-        paymentId: result.data.payment_id,
-        pixCode: result.data.qr_code,
-        amount: result.data.amount,
-        expiresAt: result.data.expires_at,
-        createdAt: result.data.created_at,
-      });
-    } catch (error: any) {
-      console.error('Error creating upsell PIX payment:', error);
       res.status(500).json({ error: error.message });
     }
   });
