@@ -110,7 +110,7 @@ export default function CTASection() {
           </h2>
 
           <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto">
-            A ferramenta definitiva para quem quer agilidade e higiene na limpeza do dia a dia
+            A impressora portátil que te dá liberdade para imprimir onde você quiser, sem tinta e sem fios
           </p>
 
           <div className="flex flex-col items-center gap-4 mb-10">

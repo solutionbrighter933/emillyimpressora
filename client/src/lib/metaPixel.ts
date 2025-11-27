@@ -54,7 +54,7 @@ export const trackAddPaymentInfo = (paymentMethod: string) => {
   }
 };
 
-export const trackPurchase = (value: number, contentId: string = 'mini_esfregao', contentName: string = 'Mini Esfregão Portátil High Tech') => {
+export const trackPurchase = (value: number, contentId: string = 'impressora_termica', contentName: string = 'iDPRT MT610 - Impressora Térmica Inkless') => {
   if (typeof window !== 'undefined' && window.fbq) {
     window.fbq('track', 'Purchase', {
       value: value,

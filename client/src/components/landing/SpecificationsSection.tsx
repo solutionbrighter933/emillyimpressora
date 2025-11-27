@@ -1,13 +1,13 @@
 import { motion } from "framer-motion";
-import { Settings, Ruler, Weight, Layers, Grip, Wind } from "lucide-react";
+import { Printer, FileText, Gauge, Monitor, Ruler, Weight } from "lucide-react";
 
 const specifications = [
-  { icon: Settings, label: "Mecanismo", value: "Push-Pull", subtext: "Auto-torção" },
-  { icon: Layers, label: "Corpo", value: "Plástico ABS", subtext: "Alta Resistência" },
-  { icon: Grip, label: "Cabeça", value: "Esponja PVA", subtext: "Ecológica" },
-  { icon: Ruler, label: "Altura", value: "29,5 cm", subtext: "Cabo estendido" },
-  { icon: Weight, label: "Peso", value: "~150g", subtext: "Ultraleve" },
-  { icon: Wind, label: "Bônus", value: "Furo p/ pendurar", subtext: "Seca ventilando" },
+  { icon: Printer, label: "Modelo", value: "iDPRT MT610", subtext: "Inkless Edition" },
+  { icon: FileText, label: "Papel", value: "A4 Térmico", subtext: "Folha ou Rolo" },
+  { icon: Gauge, label: "Velocidade", value: "~15mm/s", subtext: "Impressão Rápida" },
+  { icon: Monitor, label: "Compatível", value: "Multi-OS", subtext: "Win/Mac/iOS/Android" },
+  { icon: Ruler, label: "Tamanho", value: "26cm", subtext: "Menor que régua 30cm" },
+  { icon: Weight, label: "Peso", value: "~500g", subtext: "Ultraleve" },
 ];
 
 export default function SpecificationsSection() {

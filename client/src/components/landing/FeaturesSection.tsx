@@ -1,12 +1,12 @@
 import { motion } from "framer-motion";
-import { Droplets, Sparkles, GlassWater, Minimize2, Package } from "lucide-react";
+import { Zap, Bluetooth, Battery, Scan, Briefcase, Package } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 
 const features = [
   {
-    icon: Droplets,
-    title: "Mãos Sempre Secas",
-    description: "O sistema de auto-torção (squeeze) espreme a esponja completamente com um único movimento. Você nunca mais toca na água suja.",
+    icon: Zap,
+    title: "Tecnologia Zero-Ink",
+    description: "Esqueça toner, fitas e sujeira. O único consumível é o papel térmico. Economia brutal a longo prazo e manutenção zero.",
     color: "from-blue-400 to-cyan-500",
     animation: {
       animate: { 
@@ -17,9 +17,9 @@ const features = [
     }
   },
   {
-    icon: Sparkles,
-    title: "Absorção de Elite",
-    description: "A cabeça em esponja PVA ou Microfibra suga líquidos derramados instantaneamente, sem deixar rastros ou fiapos.",
+    icon: Bluetooth,
+    title: "Conectividade Híbrida",
+    description: "Bluetooth 5.0 para celular ou USB-C para PC/Mac. Mande arquivos direto do iPhone ou Android pelo App HerePrint.",
     color: "from-purple-400 to-violet-500",
     animation: {
       animate: { 
@@ -30,9 +30,9 @@ const features = [
     }
   },
   {
-    icon: GlassWater,
-    title: "Vidros Cristalinos",
-    description: "Esqueça o jornal e o limpa-vidros. Ele limpa espelhos, box de banheiro e janelas de carro sem deixar marcas.",
+    icon: Battery,
+    title: "Bateria de Longa Duração",
+    description: "Uma única carga aguenta imprimir até 360 folhas. Isso é quase um pacote de papel inteiro sem precisar ver uma tomada.",
     color: "from-green-400 to-emerald-500",
     animation: {
       animate: { 
@@ -43,9 +43,9 @@ const features = [
     }
   },
   {
-    icon: Minimize2,
-    title: "Compacto e Ninja",
-    description: "Dobrável e leve, ele cabe na gaveta, no porta-luvas ou pendurado num ganchinho discreto.",
+    icon: Scan,
+    title: "Qualidade HD (300 DPI)",
+    description: "Textos nítidos e leitura perfeita, ideal para documentos com letras miúdas, códigos de barras e QR Codes.",
     color: "from-orange-400 to-red-500",
     animation: {
       animate: { 
@@ -76,11 +76,11 @@ export default function FeaturesSection() {
           className="text-center mb-8"
         >
           <span className="inline-block px-4 py-1 rounded-full text-sm font-medium gradient-bg text-white mb-4">
-            LIMPEZA DE ELITE
+            TECNOLOGIA DE PONTA
           </span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-6">
             <span className="gradient-text">Por que isso é</span>{" "}
-            <span className="text-foreground">a ELITE</span>
+            <span className="text-foreground">REVOLUCIONÁRIO</span>
           </h2>
         </motion.div>
 
@@ -151,16 +151,16 @@ export default function FeaturesSection() {
                     }}
                     transition={{ duration: 3, repeat: Infinity }}
                   >
-                    <Package className="w-10 h-10 text-white" />
+                    <Briefcase className="w-10 h-10 text-white" />
                   </motion.div>
                 </div>
                 <div className="text-center sm:text-left flex-1">
                   <h3 className="text-2xl sm:text-3xl font-bold mb-3 gradient-text">
-                    SUA MÃO DIREITA NA LIMPEZA
+                    SEU ESCRITÓRIO PORTÁTIL
                   </h3>
                   <p className="text-muted-foreground text-base sm:text-lg leading-relaxed">
-                    Chega de torcer pano encardido e ficar com cheiro de produto químico na mão. Passou, limpou, puxou a alavanca, secou.{" "}
-                    <span className="gradient-text font-bold">Simples assim</span>.
+                    Pare de depender de lan houses ou de impressoras velhas que travam. Assuma o controle da sua produtividade.{" "}
+                    <span className="gradient-text font-bold">Seu escritório é onde você decide que ele seja</span>.
                   </p>
                 </div>
               </div>

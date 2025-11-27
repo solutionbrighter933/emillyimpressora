@@ -1,29 +1,29 @@
 import { motion } from "framer-motion";
-import { Bath, ChefHat, GlassWater, Car } from "lucide-react";
+import { Scale, GraduationCap, Briefcase, Plane } from "lucide-react";
 
 const benefits = [
   {
-    icon: Bath,
-    title: "Box de Banheiro",
-    description: "Adeus marcas de água! Limpe o box, espelhos e azulejos em segundos, deixando tudo cristalino.",
+    icon: Scale,
+    title: "Advogados e Representantes",
+    description: "Imprima contratos na frente do cliente para assinatura imediata. Feche negócios onde estiver.",
     gradient: "from-purple-500/20 to-pink-500/20",
   },
   {
-    icon: ChefHat,
-    title: "Cozinha",
-    description: "Pias, bancadas de pedra e superfícies. Passou, limpou, secou. Sem esforço.",
+    icon: GraduationCap,
+    title: "Estudantes",
+    description: "Esqueceu o trabalho? Imprima no corredor da faculdade. Nunca mais perca prazo por falta de impressão.",
     gradient: "from-pink-500/20 to-orange-500/20",
   },
   {
-    icon: GlassWater,
-    title: "Mesas e Janelas",
-    description: "Mesas de vidro e janelas sem marcas. Esqueça o jornal e o limpa-vidros tradicional.",
+    icon: Briefcase,
+    title: "Profissionais em Campo",
+    description: "Notas fiscais, relatórios e documentos impressos na hora. Ideal para técnicos, vendedores e consultores.",
     gradient: "from-orange-500/20 to-yellow-500/20",
   },
   {
-    icon: Car,
-    title: "No Carro",
-    description: "Painel e vidros do carro impecáveis. Compacto o suficiente para caber no porta-luvas.",
+    icon: Plane,
+    title: "Nômades Digitais",
+    description: "Seu escritório agora cabe, literalmente, em uma bolsa de mão. Trabalhe de qualquer lugar do mundo.",
     gradient: "from-yellow-500/20 to-purple-500/20",
   },
 ];
@@ -44,10 +44,10 @@ export default function BenefitsSection() {
           className="text-center mb-16"
         >
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-4">
-            Onde Ele <span className="gradient-text">Brilha</span>
+            Para Quem é <span className="gradient-text">Isso</span>?
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            A ferramenta definitiva para limpeza rápida em qualquer ambiente
+            A liberdade de imprimir onde você estiver, quando precisar
           </p>
         </motion.div>
 

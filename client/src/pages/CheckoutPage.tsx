@@ -39,22 +39,22 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import productImage from "@assets/esfrag1_1764195845195.png";
+import productImage from "@assets/impressora6_1764205491632.png";
 import pagSeguroLogo from "@assets/ijoij_1764039262094.png";
-import refilEsponjaImage from "@assets/refilesponja_1764197023209.png";
+import papelTermicoImage from "@assets/impressora3_1764205491637.png";
 
 const ORDER_BUMPS = {
-  refilEsponja: {
-    id: 'refil-esponja',
-    title: 'Refil Extra da Esponja (Crucial)',
-    description: 'A esponja dura muito, mas não é eterna! Garanta já 10 refis extras por R$ 9,90 e não pague frete depois.',
-    price: 9.90,
+  papelTermico: {
+    id: 'papel-termico',
+    title: 'Pacote Extra de Papel Térmico A4 (Essencial)',
+    description: 'O papel térmico é o único consumível! Garanta já 50 folhas extras por R$ 14,90 e não pague frete depois.',
+    price: 14.90,
   },
-  doisEsfregoes: {
-    id: 'dois-esfregoes',
-    title: 'Leve mais 2 Mini Esfregões por R$19,99!',
-    description: 'EXATAMENTE ISSO MESMO! Dois pelo preço de UM! Não misture a sujeira! Tenha um Mop exclusivo para cada coisa: Banheiro, Cozinha, Carro...',
-    price: 19.99,
+  duasImpressoras: {
+    id: 'duas-impressoras',
+    title: 'Leve mais 1 Impressora por R$49,99!',
+    description: 'OFERTA IMPERDÍVEL! Uma para casa e outra para o escritório! Tenha sempre uma impressora onde precisar.',
+    price: 49.99,
   },
 };
 
@@ -80,14 +80,14 @@ export default function CheckoutPage() {
   const [, navigate] = useLocation();
   const [paymentMethod, setPaymentMethod] = useState<"pix" | "card">("pix");
   const [orderBumps, setOrderBumps] = useState({
-    refilEsponja: false,
-    doisEsfregoes: false,
+    papelTermico: false,
+    duasImpressoras: false,
   });
 
   const basePrice = paymentMethod === 'pix' ? 19.97 : 27.46;
   const orderBumpsTotal = 
-    (orderBumps.refilEsponja ? ORDER_BUMPS.refilEsponja.price : 0) +
-    (orderBumps.doisEsfregoes ? ORDER_BUMPS.doisEsfregoes.price : 0);
+    (orderBumps.papelTermico ? ORDER_BUMPS.papelTermico.price : 0) +
+    (orderBumps.duasImpressoras ? ORDER_BUMPS.duasImpressoras.price : 0);
   const totalPrice = basePrice + orderBumpsTotal;
 
   useEffect(() => {
@@ -148,7 +148,7 @@ export default function CheckoutPage() {
               Finalizar <span className="gradient-text">Compra</span>
             </h1>
             <p className="text-muted-foreground text-sm sm:text-base">
-              Preencha seus dados para receber seu Mini Esfregão
+              Preencha seus dados para receber sua Impressora Térmica
             </p>
           </div>
         </motion.div>
@@ -417,23 +417,23 @@ export default function CheckoutPage() {
                   <CardContent className="space-y-3">
                     <label
                       className={`relative flex flex-col rounded-lg border-2 p-3 cursor-pointer transition-all ${
-                        orderBumps.refilEsponja
+                        orderBumps.papelTermico
                           ? "border-orange-500 bg-orange-500/10"
                           : "border-border hover:border-orange-500/50"
                       }`}
-                      data-testid="orderbump-refil-esponja"
+                      data-testid="orderbump-papel-termico"
                     >
                       <div className="flex items-start gap-3 w-full mb-3">
                         <Checkbox
-                          checked={orderBumps.refilEsponja}
+                          checked={orderBumps.papelTermico}
                           onCheckedChange={(checked) => 
-                            setOrderBumps(prev => ({ ...prev, refilEsponja: checked as boolean }))
+                            setOrderBumps(prev => ({ ...prev, papelTermico: checked as boolean }))
                           }
                           className="mt-1 border-orange-500 data-[state=checked]:bg-orange-500"
                         />
                         <img 
-                          src={refilEsponjaImage} 
-                          alt="Refil Esponja PVA" 
+                          src={papelTermicoImage} 
+                          alt="Papel Térmico A4" 
                           className="w-full max-w-[200px] h-auto object-cover rounded-lg mx-auto"
                         />
                       </div>
@@ -441,20 +441,20 @@ export default function CheckoutPage() {
                         <div className="flex flex-wrap items-center gap-2 mb-1">
                           <Plus className="w-4 h-4 text-orange-400 flex-shrink-0" />
                           <span className="font-semibold text-sm">
-                            {ORDER_BUMPS.refilEsponja.title}
+                            {ORDER_BUMPS.papelTermico.title}
                           </span>
                           <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/50 text-xs">
                             SEM FRETE
                           </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground mb-2">
-                          {ORDER_BUMPS.refilEsponja.description}
+                          {ORDER_BUMPS.papelTermico.description}
                         </p>
                         <p className="text-lg font-bold text-orange-400">
-                          +R${ORDER_BUMPS.refilEsponja.price.toFixed(2).replace('.', ',')}
+                          +R${ORDER_BUMPS.papelTermico.price.toFixed(2).replace('.', ',')}
                         </p>
                       </div>
-                      {orderBumps.refilEsponja && (
+                      {orderBumps.papelTermico && (
                         <div className="absolute top-2 right-2">
                           <Check className="w-4 h-4 text-orange-400" />
                         </div>
@@ -463,23 +463,23 @@ export default function CheckoutPage() {
 
                     <label
                       className={`relative flex flex-col rounded-lg border-2 p-3 cursor-pointer transition-all ${
-                        orderBumps.doisEsfregoes
+                        orderBumps.duasImpressoras
                           ? "border-pink-500 bg-pink-500/10"
                           : "border-border hover:border-pink-500/50"
                       }`}
-                      data-testid="orderbump-dois-esfregoes"
+                      data-testid="orderbump-duas-impressoras"
                     >
                       <div className="flex items-start gap-3 w-full mb-3">
                         <Checkbox
-                          checked={orderBumps.doisEsfregoes}
+                          checked={orderBumps.duasImpressoras}
                           onCheckedChange={(checked) => 
-                            setOrderBumps(prev => ({ ...prev, doisEsfregoes: checked as boolean }))
+                            setOrderBumps(prev => ({ ...prev, duasImpressoras: checked as boolean }))
                           }
                           className="mt-1 border-pink-500 data-[state=checked]:bg-pink-500"
                         />
                         <img 
                           src={productImage} 
-                          alt="Mini Esfregão Portátil" 
+                          alt="Impressora Térmica Portátil" 
                           className="w-full max-w-[200px] h-auto object-cover rounded-lg mx-auto"
                         />
                       </div>
@@ -487,20 +487,20 @@ export default function CheckoutPage() {
                         <div className="flex flex-wrap items-center gap-2 mb-1">
                           <Gift className="w-4 h-4 text-pink-400 flex-shrink-0" />
                           <span className="font-semibold text-sm">
-                            {ORDER_BUMPS.doisEsfregoes.title}
+                            {ORDER_BUMPS.duasImpressoras.title}
                           </span>
                           <Badge className="bg-pink-500/20 text-pink-400 border-pink-500/50 text-xs">
-                            2 POR 1
+                            OFERTA
                           </Badge>
                         </div>
                         <p className="text-xs text-muted-foreground mb-2">
-                          {ORDER_BUMPS.doisEsfregoes.description}
+                          {ORDER_BUMPS.duasImpressoras.description}
                         </p>
                         <p className="text-lg font-bold text-pink-400">
-                          +R${ORDER_BUMPS.doisEsfregoes.price.toFixed(2).replace('.', ',')}
+                          +R${ORDER_BUMPS.duasImpressoras.price.toFixed(2).replace('.', ',')}
                         </p>
                       </div>
-                      {orderBumps.doisEsfregoes && (
+                      {orderBumps.duasImpressoras && (
                         <div className="absolute top-2 right-2">
                           <Check className="w-4 h-4 text-pink-400" />
                         </div>
@@ -553,14 +553,14 @@ export default function CheckoutPage() {
                   <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
                     <img 
                       src={productImage} 
-                      alt="Mini Esfregão Portátil" 
+                      alt="Impressora Térmica Portátil" 
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm">Mini Esfregão</p>
+                    <p className="font-semibold text-sm">iDPRT MT610</p>
                     <p className="text-xs text-muted-foreground truncate">
-                      Portátil High Tech
+                      Impressora Térmica Inkless
                     </p>
                     <p className="text-xs text-muted-foreground">Qtd: 1</p>
                   </div>
@@ -568,24 +568,24 @@ export default function CheckoutPage() {
 
                 <div className="border-t border-border pt-3 space-y-2">
                   <div className="flex justify-between text-sm gap-2">
-                    <span className="text-muted-foreground">Mini Esfregão</span>
+                    <span className="text-muted-foreground">Impressora Térmica</span>
                     <span className="text-foreground">
                       R${basePrice.toFixed(2).replace('.', ',')}
                     </span>
                   </div>
-                  {orderBumps.refilEsponja && (
+                  {orderBumps.papelTermico && (
                     <div className="flex justify-between text-sm gap-2">
-                      <span className="text-orange-400">+ 10 Refis Esponja</span>
+                      <span className="text-orange-400">+ 50 Folhas Térmicas</span>
                       <span className="text-orange-400">
-                        R${ORDER_BUMPS.refilEsponja.price.toFixed(2).replace('.', ',')}
+                        R${ORDER_BUMPS.papelTermico.price.toFixed(2).replace('.', ',')}
                       </span>
                     </div>
                   )}
-                  {orderBumps.doisEsfregoes && (
+                  {orderBumps.duasImpressoras && (
                     <div className="flex justify-between text-sm gap-2">
-                      <span className="text-pink-400">+ 2 Esfregões</span>
+                      <span className="text-pink-400">+ 1 Impressora Extra</span>
                       <span className="text-pink-400">
-                        R${ORDER_BUMPS.doisEsfregoes.price.toFixed(2).replace('.', ',')}
+                        R${ORDER_BUMPS.duasImpressoras.price.toFixed(2).replace('.', ',')}
                       </span>
                     </div>
                   )}

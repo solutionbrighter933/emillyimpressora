@@ -22,25 +22,25 @@ import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { trackPurchase } from "@/lib/metaPixel";
 
-import productImage from "@assets/esfrag1_1764195845195.png";
-import refilEsponjaImage from "@assets/refilesponja_1764197023209.png";
+import productImage from "@assets/impressora6_1764205491632.png";
+import papelTermicoImage from "@assets/impressora3_1764205491637.png";
 
 const ORDER_BUMP_INFO = {
-  refilEsponja: {
-    title: '10 Refis Esponja PVA',
-    price: 9.90,
-    image: refilEsponjaImage,
+  papelTermico: {
+    title: '50 Folhas Papel Térmico A4',
+    price: 14.90,
+    image: papelTermicoImage,
   },
-  doisEsfregoes: {
-    title: '2 Mini Esfregões Extras',
-    price: 19.99,
+  duasImpressoras: {
+    title: '1 Impressora Extra',
+    price: 49.99,
     image: productImage,
   },
 };
 
 interface OrderBumps {
-  refilEsponja: boolean;
-  doisEsfregoes: boolean;
+  papelTermico: boolean;
+  duasImpressoras: boolean;
 }
 
 function CheckoutForm({ clientSecret }: { clientSecret: string }) {
@@ -141,12 +141,12 @@ export default function PaymentCardPage() {
   const [stripePromise, setStripePromise] = useState<Promise<any> | null>(null);
   const [clientSecret, setClientSecret] = useState<string | null>(null);
   const [address, setAddress] = useState<any>(null);
-  const [orderBumps, setOrderBumps] = useState<OrderBumps>({ refilEsponja: false, doisEsfregoes: false });
+  const [orderBumps, setOrderBumps] = useState<OrderBumps>({ papelTermico: false, duasImpressoras: false });
   const { toast } = useToast();
 
   const basePrice = 27.46;
-  const orderBumpsTotal = (orderBumps.refilEsponja ? ORDER_BUMP_INFO.refilEsponja.price : 0) + 
-                          (orderBumps.doisEsfregoes ? ORDER_BUMP_INFO.doisEsfregoes.price : 0);
+  const orderBumpsTotal = (orderBumps.papelTermico ? ORDER_BUMP_INFO.papelTermico.price : 0) + 
+                          (orderBumps.duasImpressoras ? ORDER_BUMP_INFO.duasImpressoras.price : 0);
   const totalPrice = basePrice + orderBumpsTotal;
 
   useEffect(() => {
@@ -252,53 +252,53 @@ export default function PaymentCardPage() {
                 <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
                   <img 
                     src={productImage} 
-                    alt="Mini Esfregão" 
+                    alt="Impressora Térmica" 
                     className="w-full h-full object-cover"
                   />
                 </div>
                 <div className="flex-1">
-                  <p className="font-semibold text-sm">Mini Esfregão Portátil</p>
-                  <p className="text-xs text-muted-foreground">High Tech</p>
+                  <p className="font-semibold text-sm">iDPRT MT610</p>
+                  <p className="text-xs text-muted-foreground">Impressora Térmica Inkless</p>
                 </div>
                 <div className="text-right">
                   <p className="font-bold text-purple-400">R$27,46</p>
                 </div>
               </div>
 
-              {orderBumps.refilEsponja && (
+              {orderBumps.papelTermico && (
                 <div className="flex gap-3 items-center border-t border-purple-500/20 pt-3">
                   <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-orange-500/20 to-amber-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
                     <img 
-                      src={ORDER_BUMP_INFO.refilEsponja.image} 
-                      alt="Refil Esponja" 
+                      src={ORDER_BUMP_INFO.papelTermico.image} 
+                      alt="Papel Térmico" 
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="flex-1">
-                    <p className="font-semibold text-sm">{ORDER_BUMP_INFO.refilEsponja.title}</p>
+                    <p className="font-semibold text-sm">{ORDER_BUMP_INFO.papelTermico.title}</p>
                     <p className="text-xs text-orange-400">Oferta Especial</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-orange-400">+R${ORDER_BUMP_INFO.refilEsponja.price.toFixed(2).replace('.', ',')}</p>
+                    <p className="font-bold text-orange-400">+R${ORDER_BUMP_INFO.papelTermico.price.toFixed(2).replace('.', ',')}</p>
                   </div>
                 </div>
               )}
 
-              {orderBumps.doisEsfregoes && (
+              {orderBumps.duasImpressoras && (
                 <div className="flex gap-3 items-center border-t border-purple-500/20 pt-3">
                   <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-pink-500/20 to-rose-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
                     <img 
-                      src={ORDER_BUMP_INFO.doisEsfregoes.image} 
-                      alt="2 Esfregões Extras" 
+                      src={ORDER_BUMP_INFO.duasImpressoras.image} 
+                      alt="Impressora Extra" 
                       className="w-full h-full object-cover"
                     />
                   </div>
                   <div className="flex-1">
-                    <p className="font-semibold text-sm">{ORDER_BUMP_INFO.doisEsfregoes.title}</p>
-                    <p className="text-xs text-pink-400">Oferta 2 por 1</p>
+                    <p className="font-semibold text-sm">{ORDER_BUMP_INFO.duasImpressoras.title}</p>
+                    <p className="text-xs text-pink-400">Oferta Especial</p>
                   </div>
                   <div className="text-right">
-                    <p className="font-bold text-pink-400">+R${ORDER_BUMP_INFO.doisEsfregoes.price.toFixed(2).replace('.', ',')}</p>
+                    <p className="font-bold text-pink-400">+R${ORDER_BUMP_INFO.duasImpressoras.price.toFixed(2).replace('.', ',')}</p>
                   </div>
                 </div>
               )}

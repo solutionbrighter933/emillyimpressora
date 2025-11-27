@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { useLocation } from "wouter";
 
-import productImage from "@assets/esfrag1_1764195845195.png";
+import productImage from "@assets/impressora6_1764205491632.png";
 import roboImage from "@assets/roboquelimpa_1764197663142.png";
 
 interface OrderItem {
@@ -37,8 +37,8 @@ export default function ThankYouPage() {
     const mainPrice = paymentMethod === 'pix' ? 19.97 : 27.46;
     
     items.push({
-      id: 'mini-esfregao',
-      title: 'Mini Esfregão Portátil High Tech',
+      id: 'impressora-termica',
+      title: 'iDPRT MT610 - Impressora Térmica Inkless',
       price: mainPrice,
       image: productImage,
       type: 'main',
@@ -47,19 +47,19 @@ export default function ThankYouPage() {
     const orderBumpsStr = sessionStorage.getItem('checkoutOrderBumps');
     if (orderBumpsStr) {
       const orderBumps = JSON.parse(orderBumpsStr);
-      if (orderBumps.refilEsponja) {
+      if (orderBumps.papelTermico) {
         items.push({
-          id: 'refil-esponja',
-          title: '10 Refis Esponja PVA',
-          price: 9.90,
+          id: 'papel-termico',
+          title: '50 Folhas Papel Térmico A4',
+          price: 14.90,
           type: 'orderbump',
         });
       }
-      if (orderBumps.doisEsfregoes) {
+      if (orderBumps.duasImpressoras) {
         items.push({
-          id: 'dois-esfregoes',
-          title: '2 Mini Esfregões Extras',
-          price: 19.99,
+          id: 'duas-impressoras',
+          title: '1 Impressora Extra',
+          price: 49.99,
           image: productImage,
           type: 'orderbump',
         });
