@@ -6,19 +6,21 @@ import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
 import { useLocation } from "wouter";
 
-import productImage1 from "@assets/esfrag1_1764195845195.png";
-import productImage2 from "@assets/esfrega2_1764195845193.png";
-import productImage3 from "@assets/esfrega4_1764195845192.png";
-import productImage4 from "@assets/esfrega5_1764195845189.png";
-import productImage5 from "@assets/esfrega6_1764195845184.png";
+import productImage1 from "@assets/impressora6_1764205491632.png";
+import productImage2 from "@assets/impressora1_1764205491639.png";
+import productImage3 from "@assets/impressora2_1764205491636.png";
+import productImage4 from "@assets/impressora3_1764205491637.png";
+import productImage5 from "@assets/impressora4_1764205491639.png";
+import productImage6 from "@assets/impressora5_1764205491638.png";
 import usaFlagImage from "@assets/kimklmk_1764047191187.webp";
 
 const productImages = [
-  { src: productImage1, alt: "Mini Esfregão Portátil - Vista Frontal" },
-  { src: productImage2, alt: "Mini Esfregão Portátil - Hands-Free" },
-  { src: productImage3, alt: "Mini Esfregão Portátil - Detalhes de Qualidade" },
-  { src: productImage4, alt: "Mini Esfregão Portátil - Vantagens" },
-  { src: productImage5, alt: "Mini Esfregão Portátil - Onde Usar" },
+  { src: productImage1, alt: "Impressora Portátil - Formatos A4, A5 e US Letter" },
+  { src: productImage2, alt: "Impressora Portátil - Compacta e Leve" },
+  { src: productImage3, alt: "Impressora Portátil - Conexão Bluetooth" },
+  { src: productImage4, alt: "Impressora Portátil - Conexão USB" },
+  { src: productImage5, alt: "Impressora Portátil - Uso Profissional" },
+  { src: productImage6, alt: "Impressora Portátil - Use em Qualquer Lugar" },
 ];
 
 export default function HeroSection() {
