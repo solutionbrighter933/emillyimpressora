@@ -115,7 +115,7 @@ export default function CTASection() {
 
           <div className="flex flex-col items-center gap-4 mb-10">
             <div className="flex items-baseline gap-2">
-              <span className="text-muted-foreground line-through text-xl">R$89,22</span>
+              <span className="text-muted-foreground line-through text-xl">R$159,99</span>
               <span className="text-5xl font-bold gradient-text">R$39,98</span>
             </div>
             

@@ -307,7 +307,7 @@ export default function PaymentCardPage() {
                 <p className="font-bold">Total <span className="text-xs text-purple-400">(45% OFF)</span></p>
                 <div className="text-right">
                   <p className="text-xl font-bold text-purple-400">R${totalPrice.toFixed(2).replace('.', ',')}</p>
-                  <p className="text-xs text-muted-foreground line-through">R$89,22</p>
+                  <p className="text-xs text-muted-foreground line-through">R$159,99</p>
                 </div>
               </div>
             </CardContent>

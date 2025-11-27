@@ -355,7 +355,7 @@ export default function CheckoutPage() {
                             </p>
                           </div>
                           <div className="text-right flex-shrink-0">
-                            <p className="text-xs text-muted-foreground line-through">R$89,22</p>
+                            <p className="text-xs text-muted-foreground line-through">R$159,99</p>
                             <p className="text-lg sm:text-xl font-bold text-green-400">R$39,98</p>
                           </div>
                         </div>
@@ -392,7 +392,7 @@ export default function CheckoutPage() {
                             </p>
                           </div>
                           <div className="text-right flex-shrink-0">
-                            <p className="text-xs text-muted-foreground line-through">R$89,22</p>
+                            <p className="text-xs text-muted-foreground line-through">R$159,99</p>
                             <p className="text-lg sm:text-xl font-bold text-purple-400">R$48,99</p>
                           </div>
                         </div>
