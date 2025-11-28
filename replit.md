@@ -60,12 +60,12 @@ Preferred communication style: Simple, everyday language.
 
 ### Payment Processing
 
-**PIX via EvoPay** (`server/evoPayClient.ts`)
-- EvoPay API integration for PIX payments (https://pix.evopay.cash/v1)
-- API Key stored securely in EVOPAY_API_KEY secret
-- Returns QR Code image (base64) and PIX copia e cola code
+**PIX via Umbrella** (`server/umbrellaClient.ts`)
+- UmbrellaPag API integration for PIX payments (https://api-gateway.umbrellapag.com/api)
+- API Key stored securely in UMBRELLA_API_KEY secret
+- Returns PIX copia e cola code only (no QR Code display)
 - Status polling every 5 seconds to verify payment completion
-- Status values: PENDING, COMPLETED, CANCELED
+- Status values: PENDING, PAID, REFUSED, EXPIRED
 
 **Stripe Integration for Card Payments**
 - Dynamic credential loading via Replit Connectors API (`server/stripeClient.ts`)
