@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
-import { createEvoPayPixPayment, getEvoPayPixStatus, mapEvoPayStatus } from "./evoPayClient";
+import { createUmbrellaPixPayment, getUmbrellaPixStatus, mapUmbrellaStatus } from "./umbrellaClient";
 
 const PRODUCT_PRICES = {
   pix: 3998,
@@ -153,25 +153,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/pix/create', async (req: Request, res: Response) => {
     try {
-      const { orderBump, customerName, customerEmail, customerDocument } = req.body;
+      const { orderBump, customerName, customerEmail, customerDocument, customerPhone } = req.body;
 
       let amountInCents = PRODUCT_PRICES.pix;
       
       if (orderBump) {
         amountInCents += ORDER_BUMP_PRICE;
       }
-      
-      const amountInReais = amountInCents / 100;
 
-      const result = await createEvoPayPixPayment({
-        amount: amountInReais,
-        payerName: customerName,
-        payerEmail: customerEmail,
-        payerDocument: customerDocument,
+      const result = await createUmbrellaPixPayment({
+        amountInCents,
+        customerName: customerName || 'Cliente',
+        customerEmail: customerEmail || 'cliente@email.com',
+        customerDocument: customerDocument || '00000000000',
+        customerPhone: customerPhone,
+        productTitle: orderBump 
+          ? `${PRODUCT_NAME} + Kit Completo Profissional` 
+          : PRODUCT_NAME,
       });
 
       if (!result.success || !result.data) {
-        console.error('EvoPay error:', result);
+        console.error('Umbrella error:', result);
         return res.status(400).json({ 
           error: 'Erro ao criar pagamento PIX',
           details: result.error
@@ -181,9 +183,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(201).json({
         success: true,
         paymentId: result.data.id,
-        pixCode: result.data.qrCodeText,
-        qrCodeBase64: result.data.qrCodeBase64,
-        qrCodeUrl: result.data.qrCodeUrl,
+        pixCode: result.data.pixCode,
         amount: result.data.amount,
         totalAmount: amountInCents,
       });
@@ -197,7 +197,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { paymentId } = req.params;
       
-      const result = await getEvoPayPixStatus(paymentId);
+      const result = await getUmbrellaPixStatus(paymentId);
 
       if (!result.success || !result.data) {
         return res.status(400).json({ 
@@ -208,10 +208,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({
         success: true,
-        status: mapEvoPayStatus(result.data.status),
+        status: mapUmbrellaStatus(result.data.status),
         paymentId: result.data.id,
         amount: result.data.amount,
-        payerName: result.data.payerName,
+        paidAt: result.data.paidAt,
       });
     } catch (error: any) {
       console.error('Error checking PIX status:', error);
