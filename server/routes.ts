@@ -165,8 +165,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ? `${PRODUCT_NAME} + Kit Completo Profissional` 
         : PRODUCT_NAME;
 
+      const amountInReais = amountInCents / 100;
+
       const result = await createPixPayment({
-        amount: amountInCents,
+        amount: amountInReais,
         description: productDescription,
         customer_name: customerName || 'Cliente',
         customer_email: customerEmail || 'cliente@email.com',
