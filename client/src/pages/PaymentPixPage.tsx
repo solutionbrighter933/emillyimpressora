@@ -358,7 +358,7 @@ export default function PaymentPixPage() {
 
                   <div className="text-center">
                     <p className="text-2xl font-bold text-green-400">
-                      R$ {pixData.amount.toFixed(2).replace('.', ',')}
+                      R$ {(pixData.amount / 100).toFixed(2).replace('.', ',')}
                     </p>
                     <p className="text-xs text-muted-foreground">Valor com desconto PIX</p>
                   </div>
