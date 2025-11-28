@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
-import { createUmbrellaPixPayment, getUmbrellaPixStatus, mapUmbrellaStatus } from "./umbrellaClient";
+import { createPixPayment, getPixPaymentStatus } from "./pixgoClient";
 
 const PRODUCT_PRICES = {
   pix: 3998,
@@ -161,29 +161,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         amountInCents += ORDER_BUMP_PRICE;
       }
 
-      const result = await createUmbrellaPixPayment({
-        amountInCents,
-        customerName: customerName || 'Cliente',
-        customerEmail: customerEmail || 'cliente@email.com',
-        customerDocument: customerDocument || '00000000000',
-        customerPhone: customerPhone,
-        productTitle: orderBump 
-          ? `${PRODUCT_NAME} + Kit Completo Profissional` 
-          : PRODUCT_NAME,
+      const productDescription = orderBump 
+        ? `${PRODUCT_NAME} + Kit Completo Profissional` 
+        : PRODUCT_NAME;
+
+      const result = await createPixPayment({
+        amount: amountInCents,
+        description: productDescription,
+        customer_name: customerName || 'Cliente',
+        customer_email: customerEmail || 'cliente@email.com',
+        customer_cpf: customerDocument?.replace(/\D/g, '') || '',
+        customer_phone: customerPhone || '',
       });
 
       if (!result.success || !result.data) {
-        console.error('Umbrella error:', result);
+        console.error('PixGo error:', result);
         return res.status(400).json({ 
           error: 'Erro ao criar pagamento PIX',
-          details: result.error
+          details: result.error || result.message
         });
       }
 
       res.status(201).json({
         success: true,
-        paymentId: result.data.id,
-        pixCode: result.data.pixCode,
+        paymentId: result.data.payment_id,
+        pixCode: result.data.qr_code,
         amount: result.data.amount,
         totalAmount: amountInCents,
       });
@@ -197,21 +199,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { paymentId } = req.params;
       
-      const result = await getUmbrellaPixStatus(paymentId);
+      const result = await getPixPaymentStatus(paymentId);
 
       if (!result.success || !result.data) {
         return res.status(400).json({ 
           error: 'Erro ao verificar status',
-          details: result.error
+          details: result.error || result.message
         });
       }
 
+      const statusMap: Record<string, string> = {
+        'pending': 'PENDING',
+        'completed': 'PAID',
+        'expired': 'EXPIRED',
+        'cancelled': 'REFUSED'
+      };
+
       res.json({
         success: true,
-        status: mapUmbrellaStatus(result.data.status),
-        paymentId: result.data.id,
+        status: statusMap[result.data.status] || 'PENDING',
+        paymentId: result.data.payment_id,
         amount: result.data.amount,
-        paidAt: result.data.paidAt,
       });
     } catch (error: any) {
       console.error('Error checking PIX status:', error);
