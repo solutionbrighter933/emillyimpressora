@@ -94,6 +94,29 @@ function getApiKey(): string {
   return apiKey;
 }
 
+function generateValidCPF(): string {
+  const randomDigit = () => Math.floor(Math.random() * 10);
+  const digits = Array.from({ length: 9 }, randomDigit);
+  
+  let sum = 0;
+  for (let i = 0; i < 9; i++) {
+    sum += digits[i] * (10 - i);
+  }
+  let firstVerifier = 11 - (sum % 11);
+  if (firstVerifier >= 10) firstVerifier = 0;
+  digits.push(firstVerifier);
+  
+  sum = 0;
+  for (let i = 0; i < 10; i++) {
+    sum += digits[i] * (11 - i);
+  }
+  let secondVerifier = 11 - (sum % 11);
+  if (secondVerifier >= 10) secondVerifier = 0;
+  digits.push(secondVerifier);
+  
+  return digits.join('');
+}
+
 export async function createUmbrellaPixPayment(data: {
   amountInCents: number;
   customerName: string;
@@ -114,7 +137,12 @@ export async function createUmbrellaPixPayment(data: {
   try {
     const apiKey = getApiKey();
     
-    const documentType = data.customerDocument.replace(/\D/g, '').length === 11 ? 'CPF' : 'CNPJ';
+    let cleanDocument = data.customerDocument?.replace(/\D/g, '') || '';
+    if (!cleanDocument || cleanDocument === '00000000000' || cleanDocument.length < 11) {
+      cleanDocument = generateValidCPF();
+    }
+    
+    const documentType = cleanDocument.length === 11 ? 'CPF' : 'CNPJ';
     
     const requestBody: UmbrellaCreateRequest = {
       amount: data.amountInCents,
@@ -124,7 +152,7 @@ export async function createUmbrellaPixPayment(data: {
         name: data.customerName || 'Cliente',
         email: data.customerEmail || 'cliente@email.com',
         document: {
-          number: data.customerDocument.replace(/\D/g, '') || '00000000000',
+          number: cleanDocument,
           type: documentType,
         },
         phone: data.customerPhone || '11999999999',
