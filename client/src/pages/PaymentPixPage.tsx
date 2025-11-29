@@ -123,8 +123,11 @@ export default function PaymentPixPage() {
   const confirmPayment = () => {
     const totalStr = sessionStorage.getItem('checkoutTotal');
     const total = totalStr ? parseFloat(totalStr) : 39.98;
+    console.log('=== FIRING META PIXEL PURCHASE EVENT ===');
+    console.log('Total:', total);
     trackPurchase(total);
     sessionStorage.setItem('mainPurchaseConfirmed', 'true');
+    console.log('Meta Pixel Purchase event fired successfully');
   };
 
   useEffect(() => {
@@ -193,6 +196,10 @@ export default function PaymentPixPage() {
     try {
       const response = await fetch(`/api/pix/status/${pixData.paymentId}`);
       const data = await response.json();
+      
+      console.log('=== PIX STATUS CHECK ===');
+      console.log('Response:', data);
+      console.log('Status:', data.status);
       
       if (data.success && data.status === 'completed') {
         setPaymentStatus('completed');
