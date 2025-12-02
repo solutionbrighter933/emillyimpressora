@@ -93,14 +93,19 @@ function CheckoutForm({ clientSecret, totalPrice }: { clientSecret: string; tota
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
-        className="space-y-4"
+        className="space-y-5"
       >
-        <div className="text-center mb-6">
-          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-yellow-500/20 flex items-center justify-center">
-            <AlertTriangle className="w-10 h-10 text-yellow-500" />
-          </div>
+        <div className="text-center mb-8">
+          <motion.div 
+            initial={{ scale: 0.8 }}
+            animate={{ scale: 1 }}
+            transition={{ type: "spring", stiffness: 200 }}
+            className="w-20 h-20 mx-auto mb-5 rounded-full bg-gradient-to-br from-amber-500/30 via-orange-500/20 to-red-500/30 flex items-center justify-center shadow-lg shadow-orange-500/20"
+          >
+            <AlertTriangle className="w-10 h-10 text-amber-400" />
+          </motion.div>
           
-          <h2 className="text-2xl font-bold text-red-500 mb-2">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-3 bg-gradient-to-r from-red-400 via-orange-400 to-amber-400 bg-clip-text text-transparent">
             Ops! Pagamento Recusado
           </h2>
           
@@ -109,44 +114,60 @@ function CheckoutForm({ clientSecret, totalPrice }: { clientSecret: string; tota
           </p>
         </div>
 
-        <Card className="border-green-500/50 bg-gradient-to-br from-green-500/5 to-emerald-500/5">
-          <CardContent className="pt-6">
-            <div className="flex items-start gap-3 mb-6">
-              <div className="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
-                <Gift className="w-5 h-5 text-green-400" />
+        <Card className="border-0 bg-gradient-to-br from-emerald-900/40 via-green-900/30 to-teal-900/40 shadow-xl shadow-green-500/10 overflow-hidden relative">
+          <div className="absolute inset-0 bg-gradient-to-r from-green-500/5 via-emerald-500/10 to-teal-500/5" />
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-green-400 via-emerald-400 to-teal-400" />
+          
+          <CardContent className="pt-6 relative z-10">
+            <div className="flex items-start gap-4 mb-6">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500/30 to-emerald-500/30 flex items-center justify-center flex-shrink-0 shadow-lg shadow-green-500/20">
+                <Gift className="w-6 h-6 text-green-300" />
               </div>
               <div>
-                <p className="font-bold text-green-400 text-lg">
+                <p className="font-bold text-lg bg-gradient-to-r from-green-300 via-emerald-300 to-teal-300 bg-clip-text text-transparent">
                   MAS CALMA! Temos uma super oferta para você!
                 </p>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Detectamos que ainda resta <span className="text-red-400 font-bold">apenas 1 unidade</span> em nosso estoque com um desconto exclusivo!
+                <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
+                  Detectamos que ainda resta <span className="text-red-400 font-bold animate-pulse">apenas 1 unidade</span> em nosso estoque com um desconto exclusivo!
                 </p>
               </div>
             </div>
 
-            <div className="space-y-3 mb-6">
-              <div className="flex justify-between items-center">
-                <span className="text-muted-foreground">Preço no Cartão:</span>
-                <span className="text-red-400 line-through">R$48,24</span>
-              </div>
-              <div className="flex justify-between items-center">
-                <span className="text-muted-foreground">Preço PIX normal:</span>
-                <span className="text-red-400 line-through">R$39,87</span>
-              </div>
-              <div className="flex justify-between items-center pt-2 border-t border-green-500/30">
-                <div className="flex items-center gap-2">
-                  <Gift className="w-5 h-5 text-green-400" />
-                  <span className="font-bold text-green-400">Seu preço especial:</span>
+            <div className="bg-black/30 rounded-xl p-4 mb-5 backdrop-blur-sm">
+              <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-muted-foreground text-sm">Preço no Cartão:</span>
+                  <span className="text-red-400/80 line-through text-sm">R$48,24</span>
                 </div>
-                <span className="text-3xl font-bold text-green-400">R$29,87</span>
+                <div className="flex justify-between items-center">
+                  <span className="text-muted-foreground text-sm">Preço PIX normal:</span>
+                  <span className="text-red-400/80 line-through text-sm">R$39,87</span>
+                </div>
+                <div className="flex justify-between items-center pt-3 border-t border-green-500/30">
+                  <div className="flex items-center gap-2">
+                    <Gift className="w-5 h-5 text-green-400" />
+                    <span className="font-semibold bg-gradient-to-r from-green-300 to-emerald-300 bg-clip-text text-transparent">
+                      Seu preço especial:
+                    </span>
+                  </div>
+                  <motion.span 
+                    initial={{ scale: 0.9 }}
+                    animate={{ scale: [1, 1.05, 1] }}
+                    transition={{ repeat: Infinity, duration: 2 }}
+                    className="text-3xl font-bold bg-gradient-to-r from-green-300 via-emerald-300 to-teal-300 bg-clip-text text-transparent"
+                  >
+                    R$29,87
+                  </motion.span>
+                </div>
               </div>
             </div>
 
-            <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3 flex items-start gap-2">
-              <Clock className="w-5 h-5 text-yellow-500 flex-shrink-0 mt-0.5" />
-              <p className="text-sm">
-                <span className="font-bold text-yellow-500">Atenção:</span>{" "}
+            <div className="bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-yellow-500/10 border border-amber-500/30 rounded-xl p-4 flex items-start gap-3">
+              <div className="w-8 h-8 rounded-full bg-amber-500/20 flex items-center justify-center flex-shrink-0">
+                <Clock className="w-4 h-4 text-amber-400" />
+              </div>
+              <p className="text-sm leading-relaxed">
+                <span className="font-bold bg-gradient-to-r from-amber-300 to-orange-300 bg-clip-text text-transparent">Atenção:</span>{" "}
                 <span className="text-muted-foreground">
                   Esta oferta expira em poucos minutos! Garanta agora antes que outra pessoa compre.
                 </span>
@@ -155,27 +176,37 @@ function CheckoutForm({ clientSecret, totalPrice }: { clientSecret: string; tota
           </CardContent>
         </Card>
 
-        <Button
-          onClick={handlePixRecovery}
-          size="lg"
-          className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-6 text-lg hover:scale-[1.02] transition-transform"
-          data-testid="button-pix-recovery"
+        <motion.div
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
         >
-          <SiPix className="w-5 h-5 mr-2" />
-          Garantir por R$29,87 via PIX
-        </Button>
+          <Button
+            onClick={handlePixRecovery}
+            size="lg"
+            className="w-full bg-gradient-to-r from-green-600 via-emerald-600 to-teal-600 hover:from-green-500 hover:via-emerald-500 hover:to-teal-500 text-white font-bold py-7 text-lg shadow-lg shadow-green-500/30 border-0"
+            data-testid="button-pix-recovery"
+          >
+            <SiPix className="w-6 h-6 mr-3" />
+            Garantir por R$29,87 via PIX
+          </Button>
+        </motion.div>
 
         {remainingAttempts > 0 && (
           <Button
             onClick={handleTryAgain}
             variant="outline"
             size="lg"
-            className="w-full py-6 text-base border-muted-foreground/30"
+            className="w-full py-6 text-base border-muted-foreground/20 hover:bg-muted/10"
             data-testid="button-try-again"
           >
             Tentar novamente ({remainingAttempts} {remainingAttempts === 1 ? 'tentativa restante' : 'tentativas restantes'})
           </Button>
         )}
+
+        <div className="flex items-center justify-center gap-2 pt-2">
+          <ShieldCheck className="w-4 h-4 text-green-400" />
+          <span className="text-xs text-muted-foreground">Pagamento 100% seguro e protegido</span>
+        </div>
       </motion.div>
     );
   }
