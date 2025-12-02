@@ -88,6 +88,17 @@ function CheckoutForm({ clientSecret }: { clientSecret: string }) {
           <PaymentElement 
             options={{
               layout: "tabs",
+              fields: {
+                billingDetails: {
+                  name: 'never',
+                  email: 'never',
+                  phone: 'never',
+                  address: 'never',
+                }
+              },
+              terms: {
+                card: 'never',
+              },
             }}
           />
           {errorMessage && (
