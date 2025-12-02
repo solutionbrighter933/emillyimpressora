@@ -46,10 +46,13 @@ export default function PaymentPixPage() {
   const [paymentStatus, setPaymentStatus] = useState<'pending' | 'completed' | 'expired' | 'cancelled'>('pending');
   const [error, setError] = useState<string | null>(null);
   const [orderBump, setOrderBump] = useState(false);
+  const [hasSpecialDiscount, setHasSpecialDiscount] = useState(false);
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
 
-  const basePrice = 39.98;
+  const specialPriceStr = sessionStorage.getItem('pixSpecialPrice');
+  const isSpecialDiscount = sessionStorage.getItem('pixSpecialDiscount') === 'true';
+  const basePrice = isSpecialDiscount && specialPriceStr ? parseFloat(specialPriceStr) : 39.98;
   const orderBumpTotal = orderBump ? ORDER_BUMP_INFO.price : 0;
   const totalPrice = basePrice + orderBumpTotal;
 
@@ -58,6 +61,7 @@ export default function PaymentPixPage() {
     if (orderBumpStr) {
       setOrderBump(JSON.parse(orderBumpStr));
     }
+    setHasSpecialDiscount(isSpecialDiscount);
   }, []);
 
   const generatePix = async () => {
@@ -66,8 +70,13 @@ export default function PaymentPixPage() {
     try {
       const orderBumpStr = sessionStorage.getItem('checkoutOrderBump');
       const orderBump = orderBumpStr ? JSON.parse(orderBumpStr) : false;
+      const specialPrice = sessionStorage.getItem('pixSpecialPrice');
+      const hasDiscount = sessionStorage.getItem('pixSpecialDiscount') === 'true';
       
-      const res = await apiRequest('POST', '/api/pix/create', { orderBump });
+      const res = await apiRequest('POST', '/api/pix/create', { 
+        orderBump,
+        specialPrice: hasDiscount ? parseFloat(specialPrice || '29.87') : undefined
+      });
       const response = await res.json();
 
       if (response.success) {
@@ -276,6 +285,14 @@ export default function PaymentPixPage() {
         >
           <Card className="mb-4 border-green-500/30 bg-green-500/5">
             <CardContent className="pt-4 space-y-3">
+              {hasSpecialDiscount && (
+                <div className="bg-gradient-to-r from-orange-500/20 to-green-500/20 rounded-lg p-3 mb-3 border border-orange-500/30">
+                  <p className="text-center text-sm font-bold text-orange-400">
+                    Desconto Especial Aplicado! Economia de R$10,00
+                  </p>
+                </div>
+              )}
+              
               <p className="text-sm font-semibold text-green-400 mb-2">Resumo do Pedido</p>
               
               <div className="flex gap-3 items-center">
@@ -291,7 +308,14 @@ export default function PaymentPixPage() {
                   <p className="text-xs text-muted-foreground">iDPRT MT610 - Inkless</p>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-green-400">R$39,98</p>
+                  {hasSpecialDiscount ? (
+                    <>
+                      <p className="text-xs text-muted-foreground line-through">R$39,98</p>
+                      <p className="font-bold text-green-400">R${basePrice.toFixed(2).replace('.', ',')}</p>
+                    </>
+                  ) : (
+                    <p className="font-bold text-green-400">R$39,98</p>
+                  )}
                 </div>
               </div>
 
@@ -315,7 +339,7 @@ export default function PaymentPixPage() {
               )}
 
               <div className="border-t border-green-500/30 pt-3 flex justify-between items-center">
-                <p className="font-bold">Total <span className="text-xs text-green-400">(55% OFF)</span></p>
+                <p className="font-bold">Total <span className="text-xs text-green-400">{hasSpecialDiscount ? '(Desconto Especial!)' : '(55% OFF)'}</span></p>
                 <div className="text-right">
                   <p className="text-xl font-bold text-green-400">R${totalPrice.toFixed(2).replace('.', ',')}</p>
                   <p className="text-xs text-muted-foreground line-through">R$159,99</p>

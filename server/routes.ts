@@ -153,9 +153,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/pix/create', async (req: Request, res: Response) => {
     try {
-      const { orderBump, customerName, customerEmail, customerDocument, customerPhone } = req.body;
+      const { orderBump, customerName, customerEmail, customerDocument, customerPhone, specialPrice } = req.body;
 
-      let amountInCents = PRODUCT_PRICES.pix;
+      let amountInCents: number;
+      
+      if (specialPrice !== undefined && typeof specialPrice === 'number') {
+        amountInCents = Math.round(specialPrice * 100);
+      } else {
+        amountInCents = PRODUCT_PRICES.pix;
+      }
       
       if (orderBump) {
         amountInCents += ORDER_BUMP_PRICE;

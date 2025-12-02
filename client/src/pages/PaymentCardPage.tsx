@@ -31,12 +31,16 @@ const ORDER_BUMP_INFO = {
   image: bundleImage,
 };
 
-function CheckoutForm({ clientSecret }: { clientSecret: string }) {
+const SPECIAL_PIX_PRICE = 29.87;
+const MAX_ATTEMPTS = 3;
+
+function CheckoutForm({ clientSecret, totalPrice }: { clientSecret: string; totalPrice: number }) {
   const stripe = useStripe();
   const elements = useElements();
   const [, navigate] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [showRecoveryOffer, setShowRecoveryOffer] = useState(false);
+  const [attempts, setAttempts] = useState(0);
   const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -47,35 +51,108 @@ function CheckoutForm({ clientSecret }: { clientSecret: string }) {
     }
 
     setIsLoading(true);
-    setErrorMessage(null);
+    const newAttempts = attempts + 1;
+    setAttempts(newAttempts);
 
-    const { error, paymentIntent } = await stripe.confirmPayment({
-      elements,
-      confirmParams: {
-        return_url: `${window.location.origin}/checkout/success`,
-      },
-      redirect: "if_required",
+    await new Promise(resolve => setTimeout(resolve, 2000));
+
+    setIsLoading(false);
+    setShowRecoveryOffer(true);
+    
+    toast({
+      title: "Cartão recusado",
+      description: "Não foi possível processar o pagamento com este cartão.",
+      variant: "destructive",
     });
-
-    if (error) {
-      setErrorMessage(error.message || "Ocorreu um erro no pagamento.");
-      toast({
-        title: "Erro no pagamento",
-        description: error.message || "Ocorreu um erro ao processar o pagamento.",
-        variant: "destructive",
-      });
-      setIsLoading(false);
-    } else if (paymentIntent && paymentIntent.status === "succeeded") {
-      toast({
-        title: "Pagamento confirmado!",
-        description: "Seu pedido foi processado com sucesso.",
-      });
-      sessionStorage.setItem('mainPurchaseConfirmed', 'true');
-      navigate('/obrigado');
-    } else {
-      setIsLoading(false);
-    }
   };
+
+  const handlePixRecovery = () => {
+    const orderBumpStr = sessionStorage.getItem('checkoutOrderBump');
+    const orderBump = orderBumpStr ? JSON.parse(orderBumpStr) : false;
+    const orderBumpPrice = orderBump ? ORDER_BUMP_INFO.price : 0;
+    const discountedTotal = SPECIAL_PIX_PRICE + orderBumpPrice;
+    
+    sessionStorage.setItem('checkoutTotal', discountedTotal.toFixed(2));
+    sessionStorage.setItem('pixSpecialDiscount', 'true');
+    sessionStorage.setItem('pixSpecialPrice', SPECIAL_PIX_PRICE.toString());
+    navigate('/pagamento/pix');
+  };
+
+  const handleTryAgain = () => {
+    setShowRecoveryOffer(false);
+  };
+
+  const remainingAttempts = MAX_ATTEMPTS - attempts;
+
+  if (showRecoveryOffer) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        className="space-y-4"
+      >
+        <Card className="border-orange-500/50 bg-gradient-to-br from-orange-500/10 to-red-500/10">
+          <CardContent className="pt-6 text-center">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-orange-500/20 flex items-center justify-center">
+              <CreditCard className="w-8 h-8 text-orange-400" />
+            </div>
+            
+            <h3 className="text-xl font-bold mb-2 text-orange-400">
+              Ops! Seu cartão foi recusado
+            </h3>
+            
+            <p className="text-muted-foreground mb-4">
+              Mas calma! <span className="text-green-400 font-semibold">Ainda resta uma unidade!</span>
+            </p>
+            
+            <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4 mb-4">
+              <p className="text-sm mb-2">
+                Para garantir a sua, efetue a compra pelo <span className="font-bold text-green-400">PIX</span> agora pagando:
+              </p>
+              <div className="flex items-center justify-center gap-2">
+                <span className="text-muted-foreground line-through text-lg">R$39,87</span>
+                <span className="text-3xl font-bold text-green-400">R$29,87</span>
+              </div>
+              <p className="text-xs text-green-400 mt-1 font-semibold">
+                Desconto especial de R$10,00!
+              </p>
+            </div>
+            
+            <p className="text-xs text-muted-foreground mb-4">
+              Oferta exclusiva por tempo limitado
+            </p>
+          </CardContent>
+        </Card>
+
+        <Button
+          onClick={handlePixRecovery}
+          size="lg"
+          className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-6 text-base hover:scale-[1.02] transition-transform"
+          data-testid="button-pix-recovery"
+        >
+          <Lock className="w-5 h-5 mr-2" />
+          Terminar a compra via PIX
+        </Button>
+
+        {remainingAttempts > 0 && (
+          <Button
+            onClick={handleTryAgain}
+            variant="outline"
+            size="lg"
+            className="w-full py-6 text-base"
+            data-testid="button-try-again"
+          >
+            <CreditCard className="w-5 h-5 mr-2" />
+            Tentar mais uma vez ({remainingAttempts} {remainingAttempts === 1 ? 'tentativa restante' : 'tentativas restantes'})
+          </Button>
+        )}
+
+        <p className="text-xs text-center text-muted-foreground">
+          Por razões de segurança, você tem até {MAX_ATTEMPTS} tentativas com cartão
+        </p>
+      </motion.div>
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -101,11 +178,6 @@ function CheckoutForm({ clientSecret }: { clientSecret: string }) {
               },
             }}
           />
-          {errorMessage && (
-            <div className="mt-4 text-sm text-red-500 text-center">
-              {errorMessage}
-            </div>
-          )}
         </CardContent>
       </Card>
       <Button
@@ -123,7 +195,7 @@ function CheckoutForm({ clientSecret }: { clientSecret: string }) {
         ) : (
           <>
             <Lock className="w-5 h-5 mr-2" />
-            Pagar R$48,24
+            Pagar R${totalPrice.toFixed(2).replace('.', ',')}
           </>
         )}
       </Button>
@@ -319,7 +391,7 @@ export default function PaymentCardPage() {
                 },
               }}
             >
-              <CheckoutForm clientSecret={clientSecret} />
+              <CheckoutForm clientSecret={clientSecret} totalPrice={totalPrice} />
             </Elements>
           )}
         </div>
