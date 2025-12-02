@@ -7,8 +7,12 @@ import {
   Lock,
   ShieldCheck,
   Loader2,
-  CreditCard
+  CreditCard,
+  AlertTriangle,
+  Gift,
+  Clock
 } from "lucide-react";
+import { SiPix } from "react-icons/si";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { loadStripe } from "@stripe/stripe-js";
@@ -91,47 +95,74 @@ function CheckoutForm({ clientSecret, totalPrice }: { clientSecret: string; tota
         animate={{ opacity: 1, scale: 1 }}
         className="space-y-4"
       >
-        <Card className="border-orange-500/50 bg-gradient-to-br from-orange-500/10 to-red-500/10">
-          <CardContent className="pt-6 text-center">
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-orange-500/20 flex items-center justify-center">
-              <CreditCard className="w-8 h-8 text-orange-400" />
+        <div className="text-center mb-6">
+          <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-yellow-500/20 flex items-center justify-center">
+            <AlertTriangle className="w-10 h-10 text-yellow-500" />
+          </div>
+          
+          <h2 className="text-2xl font-bold text-red-500 mb-2">
+            Ops! Pagamento Recusado
+          </h2>
+          
+          <p className="text-muted-foreground text-sm">
+            Infelizmente seu cartão foi recusado pela operadora.
+          </p>
+        </div>
+
+        <Card className="border-green-500/50 bg-gradient-to-br from-green-500/5 to-emerald-500/5">
+          <CardContent className="pt-6">
+            <div className="flex items-start gap-3 mb-6">
+              <div className="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
+                <Gift className="w-5 h-5 text-green-400" />
+              </div>
+              <div>
+                <p className="font-bold text-green-400 text-lg">
+                  MAS CALMA! Temos uma super oferta para você!
+                </p>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Detectamos que ainda resta <span className="text-red-400 font-bold">apenas 1 unidade</span> em nosso estoque com um desconto exclusivo!
+                </p>
+              </div>
             </div>
-            
-            <h3 className="text-xl font-bold mb-2 text-orange-400">
-              Ops! Seu cartão foi recusado
-            </h3>
-            
-            <p className="text-muted-foreground mb-4">
-              Mas calma! <span className="text-green-400 font-semibold">Ainda resta uma unidade!</span>
-            </p>
-            
-            <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4 mb-4">
-              <p className="text-sm mb-2">
-                Para garantir a sua, efetue a compra pelo <span className="font-bold text-green-400">PIX</span> agora pagando:
-              </p>
-              <div className="flex items-center justify-center gap-2">
-                <span className="text-muted-foreground line-through text-lg">R$39,87</span>
+
+            <div className="space-y-3 mb-6">
+              <div className="flex justify-between items-center">
+                <span className="text-muted-foreground">Preço no Cartão:</span>
+                <span className="text-red-400 line-through">R$48,24</span>
+              </div>
+              <div className="flex justify-between items-center">
+                <span className="text-muted-foreground">Preço PIX normal:</span>
+                <span className="text-red-400 line-through">R$39,87</span>
+              </div>
+              <div className="flex justify-between items-center pt-2 border-t border-green-500/30">
+                <div className="flex items-center gap-2">
+                  <Gift className="w-5 h-5 text-green-400" />
+                  <span className="font-bold text-green-400">Seu preço especial:</span>
+                </div>
                 <span className="text-3xl font-bold text-green-400">R$29,87</span>
               </div>
-              <p className="text-xs text-green-400 mt-1 font-semibold">
-                Desconto especial de R$10,00!
+            </div>
+
+            <div className="bg-yellow-500/10 border border-yellow-500/30 rounded-lg p-3 flex items-start gap-2">
+              <Clock className="w-5 h-5 text-yellow-500 flex-shrink-0 mt-0.5" />
+              <p className="text-sm">
+                <span className="font-bold text-yellow-500">Atenção:</span>{" "}
+                <span className="text-muted-foreground">
+                  Esta oferta expira em poucos minutos! Garanta agora antes que outra pessoa compre.
+                </span>
               </p>
             </div>
-            
-            <p className="text-xs text-muted-foreground mb-4">
-              Oferta exclusiva por tempo limitado
-            </p>
           </CardContent>
         </Card>
 
         <Button
           onClick={handlePixRecovery}
           size="lg"
-          className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-6 text-base hover:scale-[1.02] transition-transform"
+          className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-6 text-lg hover:scale-[1.02] transition-transform"
           data-testid="button-pix-recovery"
         >
-          <Lock className="w-5 h-5 mr-2" />
-          Terminar a compra via PIX
+          <SiPix className="w-5 h-5 mr-2" />
+          Garantir por R$29,87 via PIX
         </Button>
 
         {remainingAttempts > 0 && (
@@ -139,17 +170,12 @@ function CheckoutForm({ clientSecret, totalPrice }: { clientSecret: string; tota
             onClick={handleTryAgain}
             variant="outline"
             size="lg"
-            className="w-full py-6 text-base"
+            className="w-full py-6 text-base border-muted-foreground/30"
             data-testid="button-try-again"
           >
-            <CreditCard className="w-5 h-5 mr-2" />
-            Tentar mais uma vez ({remainingAttempts} {remainingAttempts === 1 ? 'tentativa restante' : 'tentativas restantes'})
+            Tentar novamente ({remainingAttempts} {remainingAttempts === 1 ? 'tentativa restante' : 'tentativas restantes'})
           </Button>
         )}
-
-        <p className="text-xs text-center text-muted-foreground">
-          Por razões de segurança, você tem até {MAX_ATTEMPTS} tentativas com cartão
-        </p>
       </motion.div>
     );
   }
