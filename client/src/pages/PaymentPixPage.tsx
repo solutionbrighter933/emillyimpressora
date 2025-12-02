@@ -42,7 +42,7 @@ export default function PaymentPixPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [pixData, setPixData] = useState<PixPaymentData | null>(null);
   const [pixCopied, setPixCopied] = useState(false);
-  const [timeLeft, setTimeLeft] = useState(1200);
+  const [timeLeft, setTimeLeft] = useState(300);
   const [paymentStatus, setPaymentStatus] = useState<'pending' | 'completed' | 'expired' | 'cancelled'>('pending');
   const [error, setError] = useState<string | null>(null);
   const [orderBump, setOrderBump] = useState(false);
@@ -87,7 +87,7 @@ export default function PaymentPixPage() {
           qrCodeUrl: response.qrCodeUrl,
           amount: response.amount,
         });
-        setTimeLeft(1200);
+        setTimeLeft(300);
         setPaymentStatus('pending');
       } else {
         setError(response.error || "Erro ao gerar PIX. Tente novamente.");
