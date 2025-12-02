@@ -252,7 +252,7 @@ function CheckoutForm({ clientSecret, totalPrice }: { clientSecret: string; tota
         ) : (
           <>
             <Lock className="w-5 h-5 mr-2" />
-            Pagar R${totalPrice.toFixed(2).replace('.', ',')}
+            Pagar Agora
           </>
         )}
       </Button>
