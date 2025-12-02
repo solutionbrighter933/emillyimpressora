@@ -24,7 +24,6 @@ import {
 } from "@stripe/react-stripe-js";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { trackPurchase } from "@/lib/metaPixel";
 
 import productImage from "@assets/impressora6_1764205491632.png";
 import bundleImage from "@assets/orderbump1_1764208176686.png";
@@ -321,12 +320,6 @@ export default function PaymentCardPage() {
     if (orderBumpStr) {
       setOrderBump(JSON.parse(orderBumpStr));
     }
-  }, []);
-
-  useEffect(() => {
-    const totalStr = sessionStorage.getItem('checkoutTotal');
-    const total = totalStr ? parseFloat(totalStr) : 48.99;
-    trackPurchase(total);
   }, []);
 
   const { data: stripeConfig, isLoading: isLoadingConfig } = useQuery<{ publishableKey: string }>({

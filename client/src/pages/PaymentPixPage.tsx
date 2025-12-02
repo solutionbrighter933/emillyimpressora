@@ -137,14 +137,13 @@ export default function PaymentPixPage() {
     }
   }, [pixData, timeLeft, paymentStatus]);
 
-  const confirmPayment = () => {
-    const totalStr = sessionStorage.getItem('checkoutTotal');
-    const total = totalStr ? parseFloat(totalStr) : 39.98;
+  const confirmPayment = (paidAmount: number) => {
     console.log('=== FIRING META PIXEL PURCHASE EVENT ===');
-    console.log('Total:', total);
-    trackPurchase(total);
+    console.log('PIX Amount Paid:', paidAmount);
+    trackPurchase(paidAmount);
     sessionStorage.setItem('mainPurchaseConfirmed', 'true');
-    console.log('Meta Pixel Purchase event fired successfully');
+    sessionStorage.setItem('purchaseAmount', paidAmount.toString());
+    console.log('Meta Pixel Purchase event fired successfully with value:', paidAmount);
   };
 
   useEffect(() => {
@@ -159,7 +158,8 @@ export default function PaymentPixPage() {
             if (pollingRef.current) {
               clearInterval(pollingRef.current);
             }
-            confirmPayment();
+            const paidAmount = data.amount ? data.amount / 100 : totalPrice;
+            confirmPayment(paidAmount);
             toast({
               title: "Pagamento confirmado!",
               description: "Seu pedido foi processado com sucesso.",
@@ -223,7 +223,8 @@ export default function PaymentPixPage() {
         if (pollingRef.current) {
           clearInterval(pollingRef.current);
         }
-        confirmPayment();
+        const paidAmount = data.amount ? data.amount / 100 : totalPrice;
+        confirmPayment(paidAmount);
         toast({
           title: "Pagamento confirmado!",
           description: "Seu pedido foi processado com sucesso.",
