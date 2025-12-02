@@ -37,6 +37,7 @@ const ORDER_BUMP_INFO = {
 
 const SPECIAL_PIX_PRICE = 29.87;
 const MAX_ATTEMPTS = 3;
+const CARD_BASE_PRICE = 48.99;
 
 function CheckoutForm({ clientSecret, totalPrice }: { clientSecret: string; totalPrice: number }) {
   const stripe = useStripe();
@@ -45,7 +46,23 @@ function CheckoutForm({ clientSecret, totalPrice }: { clientSecret: string; tota
   const [isLoading, setIsLoading] = useState(false);
   const [showRecoveryOffer, setShowRecoveryOffer] = useState(false);
   const [attempts, setAttempts] = useState(0);
+  const [hasOrderBump, setHasOrderBump] = useState(false);
+  const [specialPixPrice, setSpecialPixPrice] = useState(SPECIAL_PIX_PRICE);
   const { toast } = useToast();
+
+  useEffect(() => {
+    const orderBumpStr = sessionStorage.getItem('checkoutOrderBump');
+    const orderBump = orderBumpStr ? JSON.parse(orderBumpStr) : false;
+    setHasOrderBump(orderBump);
+    
+    if (orderBump) {
+      const totalWithBump = CARD_BASE_PRICE + ORDER_BUMP_INFO.price;
+      const discountedPrice = Math.round(totalWithBump * 0.5 * 100) / 100;
+      setSpecialPixPrice(discountedPrice);
+    } else {
+      setSpecialPixPrice(SPECIAL_PIX_PRICE);
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -71,14 +88,10 @@ function CheckoutForm({ clientSecret, totalPrice }: { clientSecret: string; tota
   };
 
   const handlePixRecovery = () => {
-    const orderBumpStr = sessionStorage.getItem('checkoutOrderBump');
-    const orderBump = orderBumpStr ? JSON.parse(orderBumpStr) : false;
-    const orderBumpPrice = orderBump ? ORDER_BUMP_INFO.price : 0;
-    const discountedTotal = SPECIAL_PIX_PRICE + orderBumpPrice;
-    
-    sessionStorage.setItem('checkoutTotal', discountedTotal.toFixed(2));
+    sessionStorage.setItem('checkoutTotal', specialPixPrice.toFixed(2));
     sessionStorage.setItem('pixSpecialDiscount', 'true');
-    sessionStorage.setItem('pixSpecialPrice', SPECIAL_PIX_PRICE.toString());
+    sessionStorage.setItem('pixSpecialPrice', specialPixPrice.toString());
+    sessionStorage.setItem('pixDiscountType', hasOrderBump ? 'bump50' : 'regular');
     navigate('/pagamento/pix');
   };
 
@@ -135,30 +148,57 @@ function CheckoutForm({ clientSecret, totalPrice }: { clientSecret: string; tota
 
             <div className="bg-black/30 rounded-xl p-4 mb-5 backdrop-blur-sm">
               <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground text-sm">Preço no Cartão:</span>
-                  <span className="text-red-400/80 line-through text-sm">R$48,24</span>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-muted-foreground text-sm">Preço PIX normal:</span>
-                  <span className="text-red-400/80 line-through text-sm">R$39,87</span>
-                </div>
-                <div className="flex justify-between items-center pt-3 border-t border-green-500/30">
-                  <div className="flex items-center gap-2">
-                    <Gift className="w-5 h-5 text-green-400" />
-                    <span className="font-semibold bg-gradient-to-r from-green-300 to-emerald-300 bg-clip-text text-transparent">
-                      Seu preço especial:
-                    </span>
-                  </div>
-                  <motion.span 
-                    initial={{ scale: 0.9 }}
-                    animate={{ scale: [1, 1.05, 1] }}
-                    transition={{ repeat: Infinity, duration: 2 }}
-                    className="text-3xl font-bold bg-gradient-to-r from-green-300 via-emerald-300 to-teal-300 bg-clip-text text-transparent"
-                  >
-                    R$29,87
-                  </motion.span>
-                </div>
+                {hasOrderBump ? (
+                  <>
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground text-sm">Impressora + Kit Completo:</span>
+                      <span className="text-red-400/80 line-through text-sm">R${(CARD_BASE_PRICE + ORDER_BUMP_INFO.price).toFixed(2).replace('.', ',')}</span>
+                    </div>
+                    <div className="flex justify-between items-center pt-3 border-t border-green-500/30">
+                      <div className="flex items-center gap-2">
+                        <Gift className="w-5 h-5 text-green-400" />
+                        <span className="font-semibold bg-gradient-to-r from-green-300 to-emerald-300 bg-clip-text text-transparent">
+                          50% OFF via PIX:
+                        </span>
+                      </div>
+                      <motion.span 
+                        initial={{ scale: 0.9 }}
+                        animate={{ scale: [1, 1.05, 1] }}
+                        transition={{ repeat: Infinity, duration: 2 }}
+                        className="text-3xl font-bold bg-gradient-to-r from-green-300 via-emerald-300 to-teal-300 bg-clip-text text-transparent"
+                      >
+                        R${specialPixPrice.toFixed(2).replace('.', ',')}
+                      </motion.span>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground text-sm">Preço no Cartão:</span>
+                      <span className="text-red-400/80 line-through text-sm">R$48,99</span>
+                    </div>
+                    <div className="flex justify-between items-center">
+                      <span className="text-muted-foreground text-sm">Preço PIX normal:</span>
+                      <span className="text-red-400/80 line-through text-sm">R$39,98</span>
+                    </div>
+                    <div className="flex justify-between items-center pt-3 border-t border-green-500/30">
+                      <div className="flex items-center gap-2">
+                        <Gift className="w-5 h-5 text-green-400" />
+                        <span className="font-semibold bg-gradient-to-r from-green-300 to-emerald-300 bg-clip-text text-transparent">
+                          Seu preço especial:
+                        </span>
+                      </div>
+                      <motion.span 
+                        initial={{ scale: 0.9 }}
+                        animate={{ scale: [1, 1.05, 1] }}
+                        transition={{ repeat: Infinity, duration: 2 }}
+                        className="text-3xl font-bold bg-gradient-to-r from-green-300 via-emerald-300 to-teal-300 bg-clip-text text-transparent"
+                      >
+                        R${specialPixPrice.toFixed(2).replace('.', ',')}
+                      </motion.span>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
 
@@ -187,7 +227,7 @@ function CheckoutForm({ clientSecret, totalPrice }: { clientSecret: string; tota
             data-testid="button-pix-recovery"
           >
             <SiPix className="w-6 h-6 mr-3" />
-            Garantir por R$29,87 via PIX
+            Garantir por R${specialPixPrice.toFixed(2).replace('.', ',')} via PIX
           </Button>
         </motion.div>
 

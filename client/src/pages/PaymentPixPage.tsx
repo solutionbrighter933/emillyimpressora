@@ -47,13 +47,16 @@ export default function PaymentPixPage() {
   const [error, setError] = useState<string | null>(null);
   const [orderBump, setOrderBump] = useState(false);
   const [hasSpecialDiscount, setHasSpecialDiscount] = useState(false);
+  const [discountType, setDiscountType] = useState<'regular' | 'bump50'>('regular');
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
 
   const specialPriceStr = sessionStorage.getItem('pixSpecialPrice');
   const isSpecialDiscount = sessionStorage.getItem('pixSpecialDiscount') === 'true';
+  const pixDiscountType = sessionStorage.getItem('pixDiscountType') as 'regular' | 'bump50' | null;
+  
   const basePrice = isSpecialDiscount && specialPriceStr ? parseFloat(specialPriceStr) : 39.98;
-  const orderBumpTotal = orderBump ? ORDER_BUMP_INFO.price : 0;
+  const orderBumpTotal = (orderBump && pixDiscountType !== 'bump50') ? ORDER_BUMP_INFO.price : 0;
   const totalPrice = basePrice + orderBumpTotal;
 
   useEffect(() => {
@@ -62,6 +65,9 @@ export default function PaymentPixPage() {
       setOrderBump(JSON.parse(orderBumpStr));
     }
     setHasSpecialDiscount(isSpecialDiscount);
+    if (pixDiscountType) {
+      setDiscountType(pixDiscountType);
+    }
   }, []);
 
   const generatePix = async () => {
@@ -72,9 +78,11 @@ export default function PaymentPixPage() {
       const orderBump = orderBumpStr ? JSON.parse(orderBumpStr) : false;
       const specialPrice = sessionStorage.getItem('pixSpecialPrice');
       const hasDiscount = sessionStorage.getItem('pixSpecialDiscount') === 'true';
+      const discountTypeStr = sessionStorage.getItem('pixDiscountType');
+      const isBump50 = discountTypeStr === 'bump50';
       
       const res = await apiRequest('POST', '/api/pix/create', { 
-        orderBump,
+        orderBump: isBump50 ? false : orderBump,
         specialPrice: hasDiscount ? parseFloat(specialPrice || '29.87') : undefined
       });
       const response = await res.json();
@@ -288,63 +296,97 @@ export default function PaymentPixPage() {
               {hasSpecialDiscount && (
                 <div className="bg-gradient-to-r from-orange-500/20 to-green-500/20 rounded-lg p-3 mb-3 border border-orange-500/30">
                   <p className="text-center text-sm font-bold text-orange-400">
-                    Desconto Especial Aplicado! Economia de R$10,00
+                    {discountType === 'bump50' 
+                      ? '50% OFF Aplicado! Impressora + Kit Completo' 
+                      : 'Desconto Especial Aplicado! Economia de R$10,00'}
                   </p>
                 </div>
               )}
               
               <p className="text-sm font-semibold text-green-400 mb-2">Resumo do Pedido</p>
               
-              <div className="flex gap-3 items-center">
-                <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                  <img 
-                    src={productImage} 
-                    alt="Impressora Térmica" 
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-                <div className="flex-1">
-                  <p className="font-semibold text-sm">Impressora Térmica Portátil</p>
-                  <p className="text-xs text-muted-foreground">iDPRT MT610 - Inkless</p>
-                </div>
-                <div className="text-right">
-                  {hasSpecialDiscount ? (
-                    <>
-                      <p className="text-xs text-muted-foreground line-through">R$39,98</p>
+              {discountType === 'bump50' ? (
+                <>
+                  <div className="flex gap-3 items-center">
+                    <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                      <img 
+                        src={productImage} 
+                        alt="Impressora Térmica" 
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-semibold text-sm">Impressora + Kit Completo</p>
+                      <p className="text-xs text-muted-foreground">Combo com 50% OFF</p>
+                    </div>
+                    <div className="text-right">
+                      <p className="text-xs text-muted-foreground line-through">R$68,98</p>
                       <p className="font-bold text-green-400">R${basePrice.toFixed(2).replace('.', ',')}</p>
-                    </>
-                  ) : (
-                    <p className="font-bold text-green-400">R$39,98</p>
+                    </div>
+                  </div>
+
+                  <div className="border-t border-green-500/30 pt-3 flex justify-between items-center">
+                    <p className="font-bold">Total <span className="text-xs text-green-400">(50% OFF!)</span></p>
+                    <div className="text-right">
+                      <p className="text-xl font-bold text-green-400">R${totalPrice.toFixed(2).replace('.', ',')}</p>
+                      <p className="text-xs text-muted-foreground line-through">R$68,98</p>
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex gap-3 items-center">
+                    <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                      <img 
+                        src={productImage} 
+                        alt="Impressora Térmica" 
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-semibold text-sm">Impressora Térmica Portátil</p>
+                      <p className="text-xs text-muted-foreground">iDPRT MT610 - Inkless</p>
+                    </div>
+                    <div className="text-right">
+                      {hasSpecialDiscount ? (
+                        <>
+                          <p className="text-xs text-muted-foreground line-through">R$39,98</p>
+                          <p className="font-bold text-green-400">R${basePrice.toFixed(2).replace('.', ',')}</p>
+                        </>
+                      ) : (
+                        <p className="font-bold text-green-400">R$39,98</p>
+                      )}
+                    </div>
+                  </div>
+
+                  {orderBump && (
+                    <div className="flex gap-3 items-center border-t border-green-500/20 pt-3">
+                      <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-orange-500/20 to-amber-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
+                        <img 
+                          src={ORDER_BUMP_INFO.image} 
+                          alt="Kit Completo" 
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="flex-1">
+                        <p className="font-semibold text-sm">{ORDER_BUMP_INFO.title}</p>
+                        <p className="text-xs text-orange-400">Super Combo</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold text-orange-400">+R${ORDER_BUMP_INFO.price.toFixed(2).replace('.', ',')}</p>
+                      </div>
+                    </div>
                   )}
-                </div>
-              </div>
 
-              {orderBump && (
-                <div className="flex gap-3 items-center border-t border-green-500/20 pt-3">
-                  <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-orange-500/20 to-amber-500/20 flex items-center justify-center flex-shrink-0 overflow-hidden">
-                    <img 
-                      src={ORDER_BUMP_INFO.image} 
-                      alt="Kit Completo" 
-                      className="w-full h-full object-cover"
-                    />
+                  <div className="border-t border-green-500/30 pt-3 flex justify-between items-center">
+                    <p className="font-bold">Total <span className="text-xs text-green-400">{hasSpecialDiscount ? '(Desconto Especial!)' : '(55% OFF)'}</span></p>
+                    <div className="text-right">
+                      <p className="text-xl font-bold text-green-400">R${totalPrice.toFixed(2).replace('.', ',')}</p>
+                      <p className="text-xs text-muted-foreground line-through">R$159,99</p>
+                    </div>
                   </div>
-                  <div className="flex-1">
-                    <p className="font-semibold text-sm">{ORDER_BUMP_INFO.title}</p>
-                    <p className="text-xs text-orange-400">Super Combo</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="font-bold text-orange-400">+R${ORDER_BUMP_INFO.price.toFixed(2).replace('.', ',')}</p>
-                  </div>
-                </div>
+                </>
               )}
-
-              <div className="border-t border-green-500/30 pt-3 flex justify-between items-center">
-                <p className="font-bold">Total <span className="text-xs text-green-400">{hasSpecialDiscount ? '(Desconto Especial!)' : '(55% OFF)'}</span></p>
-                <div className="text-right">
-                  <p className="text-xl font-bold text-green-400">R${totalPrice.toFixed(2).replace('.', ',')}</p>
-                  <p className="text-xs text-muted-foreground line-through">R$159,99</p>
-                </div>
-              </div>
             </CardContent>
           </Card>
 
