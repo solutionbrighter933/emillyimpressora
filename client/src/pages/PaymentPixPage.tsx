@@ -138,12 +138,10 @@ export default function PaymentPixPage() {
   }, [pixData, timeLeft, paymentStatus]);
 
   const confirmPayment = (paidAmount: number) => {
-    console.log('=== FIRING META PIXEL PURCHASE EVENT ===');
+    console.log('=== PAYMENT CONFIRMED ===');
     console.log('PIX Amount Paid:', paidAmount);
-    trackPurchase(paidAmount);
     sessionStorage.setItem('mainPurchaseConfirmed', 'true');
     sessionStorage.setItem('purchaseAmount', paidAmount.toString());
-    console.log('Meta Pixel Purchase event fired successfully with value:', paidAmount);
   };
 
   useEffect(() => {
@@ -187,6 +185,7 @@ export default function PaymentPixPage() {
   }, [pixData, paymentStatus, navigate, toast]);
 
   const [isCheckingPayment, setIsCheckingPayment] = useState(false);
+  const [purchaseEventFired, setPurchaseEventFired] = useState(false);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -198,6 +197,16 @@ export default function PaymentPixPage() {
     if (pixData?.pixCode) {
       navigator.clipboard.writeText(pixData.pixCode);
       setPixCopied(true);
+      
+      if (!purchaseEventFired && pixData.amount) {
+        const purchaseValue = pixData.amount / 100;
+        console.log('=== FIRING META PIXEL PURCHASE EVENT ON COPY ===');
+        console.log('PIX Amount:', purchaseValue);
+        trackPurchase(purchaseValue);
+        setPurchaseEventFired(true);
+        console.log('Meta Pixel Purchase event fired successfully with value:', purchaseValue);
+      }
+      
       toast({
         title: "Código PIX copiado!",
         description: "Cole no app do seu banco para pagar.",
