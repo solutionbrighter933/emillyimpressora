@@ -60,13 +60,12 @@ Preferred communication style: Simple, everyday language.
 
 ### Payment Processing
 
-**PIX via Sync Pay** (`server/syncPayClient.ts`)
-- Sync Pay API integration for PIX payments (https://api.syncpayments.com.br)
-- Authentication via client_id + client_secret → Bearer Token (cached for 1 hour)
-- Credentials stored securely: SYNCPAY_CLIENT_ID (env var), SYNCPAY_CLIENT_SECRET (secret)
+**PIX via Umbrella** (`server/umbrellaClient.ts`)
+- UmbrellaPag API integration for PIX payments (https://api-gateway.umbrellapag.com/api)
+- API Key stored securely in UMBRELLA_API_KEY secret
 - Returns PIX copia e cola code
 - Status polling every 5 seconds to verify payment completion
-- Status values: pending, completed, failed, refunded
+- Status values: PENDING, PAID, REFUSED, EXPIRED
 
 **Card Payment Flow (Cart Recovery)**
 - Card payments are simulated as declined to trigger cart recovery
