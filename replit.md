@@ -60,24 +60,27 @@ Preferred communication style: Simple, everyday language.
 
 ### Payment Processing
 
-**PIX via Umbrella** (`server/umbrellaClient.ts`)
-- UmbrellaPag API integration for PIX payments (https://api-gateway.umbrellapag.com/api)
-- API Key stored securely in UMBRELLA_API_KEY secret
-- Returns PIX copia e cola code only (no QR Code display)
+**PIX via Sync Pay** (`server/syncPayClient.ts`)
+- Sync Pay API integration for PIX payments (https://api.syncpayments.com.br)
+- Authentication via client_id + client_secret → Bearer Token (cached for 1 hour)
+- Credentials stored securely: SYNCPAY_CLIENT_ID (env var), SYNCPAY_CLIENT_SECRET (secret)
+- Returns PIX copia e cola code
 - Status polling every 5 seconds to verify payment completion
-- Status values: PENDING, PAID, REFUSED, EXPIRED
+- Status values: pending, completed, failed, refunded
 
-**Stripe Integration for Card Payments**
-- Dynamic credential loading via Replit Connectors API (`server/stripeClient.ts`)
-- Environment-aware configuration (development vs. production keys)
-- Payment Intent API for card processing
+**Card Payment Flow (Cart Recovery)**
+- Card payments are simulated as declined to trigger cart recovery
+- Recovery offers special PIX discounts:
+  - Without order bump: R$29.87 (special discount)
+  - With order bump: 50% OFF on total (R$34.49)
+- Meta Pixel Purchase event fires on PIX payment confirmation
 
 **Payment Flow**
-1. User selects payment method on checkout page (PIX or Card)
-2. Enters shipping address with Brazilian state/city fields
-3. For PIX: Creates EvoPay transaction, displays QR Code and copia e cola
-4. For Card: Creates Stripe Payment Intent, processes card on page
-5. Meta Pixel Purchase event fires on payment confirmation
+1. User enters shipping address on checkout page
+2. Selects payment method (PIX or Card)
+3. For PIX: Creates Sync Pay transaction, displays copia e cola code
+4. For Card: Shows "declined" message with special PIX recovery offer
+5. Meta Pixel Purchase event fires when PIX payment confirmed
 6. Redirects to thank you page with order summary
 
 ### Database Schema
