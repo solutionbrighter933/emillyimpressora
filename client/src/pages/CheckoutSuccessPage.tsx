@@ -434,12 +434,12 @@ export default function CheckoutSuccessPage() {
                 <div className="flex-1">
                   <h3 className="font-semibold text-base">Entrega Expressa</h3>
                   <p className="text-sm text-muted-foreground" data-testid="text-delivery-time">
-                    Seu produto será entregue em até <span className="text-green-400 font-bold">7 dias úteis</span>
+                    Seu produto será entregue em até <span className="text-green-400 font-bold">2 dias úteis</span>
                   </p>
                 </div>
                 <div className="hidden sm:flex items-center gap-1 text-green-400">
                   <Clock className="w-4 h-4" />
-                  <span className="text-sm font-medium">7 dias</span>
+                  <span className="text-sm font-medium">2 dias</span>
                 </div>
               </div>
             </CardContent>

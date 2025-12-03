@@ -221,7 +221,7 @@ export default function ThankYouPage() {
                 <div className="flex-1">
                   <h3 className="font-semibold text-base">Entrega Expressa</h3>
                   <p className="text-sm text-muted-foreground">
-                    Seu produto será entregue em até <span className="text-green-400 font-bold">7 dias úteis</span>
+                    Seu produto será entregue em até <span className="text-green-400 font-bold">2 dias úteis</span>
                   </p>
                 </div>
               </div>
