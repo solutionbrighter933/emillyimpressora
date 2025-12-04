@@ -68,5 +68,5 @@ integrations = ["stripe:1.0.0", "javascript_stripe:1.0.0"]
 [userenv]
 
 [userenv.shared]
-SYNCPAY_CLIENT_ID = "ee63405e-8ef4-40ee-bbf4-bba97789d461"
+SYNCPAY_CLIENT_ID = "712c9d17-9a69-4e35-bf03-4255c4830ddb"
 SYNCPAY_BASE_URL = "https://api.syncpayments.com.br"
