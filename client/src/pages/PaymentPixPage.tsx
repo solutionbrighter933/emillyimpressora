@@ -48,6 +48,8 @@ export default function PaymentPixPage() {
   const [orderBump, setOrderBump] = useState(false);
   const [hasSpecialDiscount, setHasSpecialDiscount] = useState(false);
   const [discountType, setDiscountType] = useState<'regular' | 'bump50'>('regular');
+  const [isCheckingPayment, setIsCheckingPayment] = useState(false);
+  const [purchaseEventFired, setPurchaseEventFired] = useState(false);
   const pollingRef = useRef<NodeJS.Timeout | null>(null);
   const { toast } = useToast();
 
@@ -138,10 +140,17 @@ export default function PaymentPixPage() {
   }, [pixData, timeLeft, paymentStatus]);
 
   const confirmPayment = (paidAmount: number) => {
-    console.log('=== PAYMENT CONFIRMED ===');
+    console.log('=== PAYMENT CONFIRMED BY SYNC PAY ===');
     console.log('PIX Amount Paid:', paidAmount);
     sessionStorage.setItem('mainPurchaseConfirmed', 'true');
     sessionStorage.setItem('purchaseAmount', paidAmount.toString());
+    
+    if (!purchaseEventFired) {
+      console.log('=== FIRING META PIXEL PURCHASE EVENT ON PAYMENT CONFIRMED ===');
+      trackPurchase(paidAmount);
+      setPurchaseEventFired(true);
+      console.log('Meta Pixel Purchase event fired with value:', paidAmount);
+    }
   };
 
   useEffect(() => {
@@ -184,9 +193,6 @@ export default function PaymentPixPage() {
     }
   }, [pixData, paymentStatus, navigate, toast]);
 
-  const [isCheckingPayment, setIsCheckingPayment] = useState(false);
-  const [purchaseEventFired, setPurchaseEventFired] = useState(false);
-
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
@@ -197,15 +203,6 @@ export default function PaymentPixPage() {
     if (pixData?.pixCode) {
       navigator.clipboard.writeText(pixData.pixCode);
       setPixCopied(true);
-      
-      if (!purchaseEventFired && pixData.amount) {
-        const purchaseValue = pixData.amount / 100;
-        console.log('=== FIRING META PIXEL PURCHASE EVENT ON COPY ===');
-        console.log('PIX Amount:', purchaseValue);
-        trackPurchase(purchaseValue);
-        setPurchaseEventFired(true);
-        console.log('Meta Pixel Purchase event fired successfully with value:', purchaseValue);
-      }
       
       toast({
         title: "Código PIX copiado!",
