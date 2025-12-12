@@ -83,6 +83,7 @@ Preferred communication style: Simple, everyday language.
   - Without order bump: R$29.87 (special discount)
   - With order bump: 50% OFF on total (R$34.49)
 - Meta Pixel Purchase event fires when Sync Pay confirms payment (status=completed), not when copying PIX code
+- Meta Conversions API (server-side) also sends Purchase event directly to Meta when payment is confirmed, ensuring reliable tracking even with ad blockers
 
 **Payment Flow**
 1. User enters shipping address on checkout page

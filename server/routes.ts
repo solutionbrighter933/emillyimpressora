@@ -1,10 +1,97 @@
 import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
+import crypto from "crypto";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import { createSyncPayPixPayment, getSyncPayPixStatus, mapSyncPayStatus } from "./syncPayClient";
 import { db } from "./db";
 import { customers } from "@shared/schema";
 import { eq } from "drizzle-orm";
+
+const META_PIXEL_ID = '1407147704078227';
+const META_ACCESS_TOKEN = process.env.META_ACCESS_TOKEN;
+
+function sha256Hash(value: string): string {
+  return crypto.createHash('sha256').update(value.trim().toLowerCase()).digest('hex');
+}
+
+async function sendMetaConversionEvent(params: {
+  eventName: string;
+  value: number;
+  currency: string;
+  email?: string;
+  phone?: string;
+  contentId?: string;
+  contentName?: string;
+  clientIp?: string;
+  userAgent?: string;
+}) {
+  if (!META_ACCESS_TOKEN) {
+    console.log('META_ACCESS_TOKEN not configured, skipping Conversions API');
+    return;
+  }
+
+  try {
+    const eventId = crypto.randomUUID();
+    const eventTime = Math.floor(Date.now() / 1000);
+
+    const userData: Record<string, string> = {};
+    if (params.email) {
+      userData.em = sha256Hash(params.email);
+    }
+    if (params.phone) {
+      const cleanPhone = params.phone.replace(/\D/g, '');
+      userData.ph = sha256Hash(cleanPhone);
+    }
+    if (params.clientIp) {
+      userData.client_ip_address = params.clientIp;
+    }
+    if (params.userAgent) {
+      userData.client_user_agent = params.userAgent;
+    }
+
+    const payload = {
+      data: [{
+        event_name: params.eventName,
+        event_time: eventTime,
+        event_id: eventId,
+        action_source: 'website',
+        user_data: userData,
+        custom_data: {
+          value: params.value,
+          currency: params.currency,
+          content_ids: params.contentId ? [params.contentId] : ['impressora_termica'],
+          content_name: params.contentName || 'iDPRT MT610 - Impressora Termica Inkless',
+          content_type: 'product',
+          num_items: 1,
+        },
+      }],
+      access_token: META_ACCESS_TOKEN,
+    };
+
+    console.log('=== SENDING META CONVERSIONS API EVENT ===');
+    console.log('Event:', params.eventName, 'Value:', params.value, params.currency);
+
+    const response = await fetch(
+      `https://graph.facebook.com/v19.0/${META_PIXEL_ID}/events`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      }
+    );
+
+    const result = await response.json();
+    console.log('Meta Conversions API response:', JSON.stringify(result));
+    
+    if (result.error) {
+      console.error('Meta Conversions API error:', result.error);
+    } else {
+      console.log('Meta Conversions API: Purchase event sent successfully');
+    }
+  } catch (error) {
+    console.error('Error sending Meta Conversion event:', error);
+  }
+}
 
 const PRODUCT_PRICES = {
   pix: 3998,
@@ -345,6 +432,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
               .where(eq(customers.id, customer.id));
             
             console.log(`Payment confirmed for customer ${customer.id}, webhook cancelled`);
+            
+            const valueInReais = result.data.amount ? result.data.amount / 100 : customer.amount / 100;
+            await sendMetaConversionEvent({
+              eventName: 'Purchase',
+              value: valueInReais,
+              currency: 'BRL',
+              phone: customer.telefone,
+              contentId: 'impressora_termica',
+              contentName: 'iDPRT MT610 - Impressora Termica Inkless',
+              clientIp: req.ip || req.headers['x-forwarded-for'] as string,
+              userAgent: req.headers['user-agent'],
+            });
           }
         } catch (dbError) {
           console.error('Error updating customer payment status:', dbError);
