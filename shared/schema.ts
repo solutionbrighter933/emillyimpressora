@@ -9,6 +9,17 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
 });
 
+export const customers = pgTable("customers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  nome: text("nome").notNull(),
+  telefone: text("telefone").notNull(),
+  paymentId: text("payment_id"),
+  paymentStatus: text("payment_status").notNull().default("pending"),
+  amount: integer("amount").notNull(),
+  webhookSent: text("webhook_sent").notNull().default("no"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 export const orders = pgTable("orders", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: text("email").notNull(),
@@ -41,7 +52,16 @@ export const insertOrderSchema = createInsertSchema(orders).omit({
   paymentStatus: true,
 });
 
+export const insertCustomerSchema = createInsertSchema(customers).omit({
+  id: true,
+  createdAt: true,
+  webhookSent: true,
+  paymentStatus: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertOrder = z.infer<typeof insertOrderSchema>;
 export type Order = typeof orders.$inferSelect;
+export type InsertCustomer = z.infer<typeof insertCustomerSchema>;
+export type Customer = typeof customers.$inferSelect;

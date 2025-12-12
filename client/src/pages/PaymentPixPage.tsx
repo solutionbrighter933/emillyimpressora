@@ -83,9 +83,16 @@ export default function PaymentPixPage() {
       const discountTypeStr = sessionStorage.getItem('pixDiscountType');
       const isBump50 = discountTypeStr === 'bump50';
       
+      const addressStr = sessionStorage.getItem('checkoutAddress');
+      const addressData = addressStr ? JSON.parse(addressStr) : {};
+      const customerName = addressData.nome || '';
+      const customerPhone = addressData.telefone || '';
+      
       const res = await apiRequest('POST', '/api/pix/create', { 
         orderBump: isBump50 ? false : orderBump,
-        specialPrice: hasDiscount ? parseFloat(specialPrice || '29.87') : undefined
+        specialPrice: hasDiscount ? parseFloat(specialPrice || '29.87') : undefined,
+        customerName: customerName,
+        customerPhone: customerPhone,
       });
       const response = await res.json();
 

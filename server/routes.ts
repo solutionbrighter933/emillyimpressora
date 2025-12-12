@@ -2,6 +2,9 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import { createSyncPayPixPayment, getSyncPayPixStatus, mapSyncPayStatus } from "./syncPayClient";
+import { db } from "./db";
+import { customers } from "@shared/schema";
+import { eq } from "drizzle-orm";
 
 const PRODUCT_PRICES = {
   pix: 3998,
@@ -12,6 +15,95 @@ const ORDER_BUMP_PRICE = 1999;
 
 const PRODUCT_NAME = 'Impressora Térmica Portátil iDPRT MT610';
 const PRODUCT_DESCRIPTION = 'Impressora térmica portátil A4 Bluetooth sem tinta';
+
+const N8N_WEBHOOK_URL = 'https://caralho-n8n.cjrr1u.easypanel.host/webhook/testeatendos';
+
+const pendingWebhooks = new Map<string, NodeJS.Timeout>();
+
+function formatPhoneNumber(phone: string): string {
+  const cleaned = phone.replace(/\D/g, '');
+  if (!cleaned.startsWith('55') && cleaned.length <= 11) {
+    return '55' + cleaned;
+  }
+  return cleaned;
+}
+
+async function sendRecoveryWebhook(customerId: string) {
+  try {
+    const [customer] = await db.select().from(customers).where(eq(customers.id, customerId));
+    
+    if (!customer) {
+      console.log(`Customer ${customerId} not found for webhook`);
+      return;
+    }
+    
+    if (customer.paymentStatus === 'completed') {
+      console.log(`Customer ${customerId} already paid, skipping webhook`);
+      return;
+    }
+    
+    if (customer.webhookSent === 'yes') {
+      console.log(`Webhook already sent for customer ${customerId}`);
+      return;
+    }
+    
+    const firstName = customer.nome.split(' ')[0];
+    const message = `Oii ${firstName}, tudo bem? aqui é a Emilly! vi que você não terminou a sua compra da Impressora na Emilly Achadinhos! Quer uma ajudinha? Temos condições especiais pra você finalizar agora!`;
+    
+    const webhookPayload = {
+      nome: customer.nome,
+      telefone: formatPhoneNumber(customer.telefone),
+      mensagem: message,
+      paymentId: customer.paymentId,
+      valor: (customer.amount / 100).toFixed(2),
+      status: customer.paymentStatus,
+    };
+    
+    console.log('=== SENDING N8N WEBHOOK ===');
+    console.log('URL:', N8N_WEBHOOK_URL);
+    console.log('Payload:', JSON.stringify(webhookPayload, null, 2));
+    
+    const response = await fetch(N8N_WEBHOOK_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(webhookPayload),
+    });
+    
+    console.log('Webhook response status:', response.status);
+    
+    await db.update(customers)
+      .set({ webhookSent: 'yes' })
+      .where(eq(customers.id, customerId));
+    
+    console.log(`Recovery webhook sent for customer ${customerId}`);
+  } catch (error) {
+    console.error('Error sending recovery webhook:', error);
+  }
+}
+
+function scheduleRecoveryWebhook(customerId: string) {
+  if (pendingWebhooks.has(customerId)) {
+    clearTimeout(pendingWebhooks.get(customerId)!);
+  }
+  
+  const timeoutId = setTimeout(() => {
+    sendRecoveryWebhook(customerId);
+    pendingWebhooks.delete(customerId);
+  }, 5 * 60 * 1000);
+  
+  pendingWebhooks.set(customerId, timeoutId);
+  console.log(`Scheduled recovery webhook for customer ${customerId} in 5 minutes`);
+}
+
+function cancelRecoveryWebhook(customerId: string) {
+  if (pendingWebhooks.has(customerId)) {
+    clearTimeout(pendingWebhooks.get(customerId)!);
+    pendingWebhooks.delete(customerId);
+    console.log(`Cancelled recovery webhook for customer ${customerId}`);
+  }
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/stripe/config', async (_req: Request, res: Response) => {
@@ -186,12 +278,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
+      let customerId: string | null = null;
+      const hasValidName = customerName && customerName.trim().length >= 2;
+      const hasValidPhone = customerPhone && customerPhone.replace(/\D/g, '').length >= 10;
+      
+      if (hasValidName && hasValidPhone) {
+        try {
+          const normalizedPhone = formatPhoneNumber(customerPhone);
+          
+          const [newCustomer] = await db.insert(customers).values({
+            nome: customerName.trim(),
+            telefone: normalizedPhone,
+            paymentId: result.data.id,
+            amount: amountInCents,
+            paymentStatus: 'pending',
+          }).returning();
+          
+          customerId = newCustomer.id;
+          console.log(`Customer saved: ${customerId} - ${customerName} - ${normalizedPhone}`);
+          
+          scheduleRecoveryWebhook(customerId);
+        } catch (dbError) {
+          console.error('Error saving customer:', dbError);
+        }
+      } else {
+        console.log('Customer not saved - missing valid name or phone');
+      }
+
       res.status(201).json({
         success: true,
         paymentId: result.data.id,
         pixCode: result.data.pixCode,
         amount: result.data.amount,
         totalAmount: amountInCents,
+        customerId: customerId,
       });
     } catch (error: any) {
       console.error('Error creating PIX payment:', error);
@@ -212,9 +332,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
+      const mappedStatus = mapSyncPayStatus(result.data.status);
+      
+      if (mappedStatus === 'completed') {
+        try {
+          const [customer] = await db.select().from(customers).where(eq(customers.paymentId, paymentId));
+          if (customer) {
+            cancelRecoveryWebhook(customer.id);
+            
+            await db.update(customers)
+              .set({ paymentStatus: 'completed' })
+              .where(eq(customers.id, customer.id));
+            
+            console.log(`Payment confirmed for customer ${customer.id}, webhook cancelled`);
+          }
+        } catch (dbError) {
+          console.error('Error updating customer payment status:', dbError);
+        }
+      }
+
       res.json({
         success: true,
-        status: mapSyncPayStatus(result.data.status),
+        status: mappedStatus,
         paymentId: result.data.id,
         amount: result.data.amount,
         paidAt: result.data.paidAt,

@@ -49,10 +49,19 @@ Preferred communication style: Simple, everyday language.
 
 **Data Layer**
 - **Drizzle ORM** for type-safe database operations with PostgreSQL dialect
+- Database connection in `server/db.ts` using @neondatabase/serverless
 - Schema definition in `shared/schema.ts` includes:
   - `users` table (id, username, password)
   - `orders` table (customer info, address, payment details, Stripe session tracking)
+  - `customers` table (nome, telefone, paymentId, paymentStatus, amount, webhookSent) - for cart recovery tracking
 - Database migrations managed via `drizzle-kit` with config in `drizzle.config.ts`
+
+**Cart Recovery Webhook System**
+- When customer initiates PIX payment, their data (nome, telefone) is saved to `customers` table
+- A 5-minute timer is scheduled to send recovery webhook if payment not completed
+- If payment is confirmed within 5 minutes, webhook is cancelled
+- Webhook sends personalized message to n8n: https://caralho-n8n.cjrr1u.easypanel.host/webhook/testeatendos
+- Payload includes: nome, telefone (formatted as 55XXXXXXXXXXX), mensagem, paymentId, valor, status
 
 **In-Memory Fallback**
 - `MemStorage` class provides in-memory data storage as fallback/development option
@@ -73,7 +82,7 @@ Preferred communication style: Simple, everyday language.
 - Recovery offers special PIX discounts:
   - Without order bump: R$29.87 (special discount)
   - With order bump: 50% OFF on total (R$34.49)
-- Meta Pixel Purchase event fires on PIX payment confirmation
+- Meta Pixel Purchase event fires when Sync Pay confirms payment (status=completed), not when copying PIX code
 
 **Payment Flow**
 1. User enters shipping address on checkout page

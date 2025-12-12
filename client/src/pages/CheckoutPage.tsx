@@ -57,6 +57,8 @@ const brazilianStates = [
 ];
 
 const addressSchema = z.object({
+  nome: z.string().min(2, "Digite seu nome completo"),
+  telefone: z.string().min(10, "Digite um telefone válido").max(15, "Telefone inválido"),
   estado: z.string().min(1, "Selecione o estado"),
   cidade: z.string().min(2, "Digite a cidade"),
   bairro: z.string().min(2, "Digite o bairro"),
@@ -84,6 +86,8 @@ export default function CheckoutPage() {
   const form = useForm<AddressFormData>({
     resolver: zodResolver(addressSchema),
     defaultValues: {
+      nome: "",
+      telefone: "",
       estado: "",
       cidade: "",
       bairro: "",
@@ -149,6 +153,51 @@ export default function CheckoutPage() {
           >
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <Card>
+                  <CardHeader className="pb-4">
+                    <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
+                      <ShieldCheck className="w-5 h-5 text-green-400 flex-shrink-0" />
+                      Seus Dados
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-3">
+                    <FormField
+                      control={form.control}
+                      name="nome"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm">Nome Completo</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="Seu nome completo" 
+                              {...field}
+                              data-testid="input-nome"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="telefone"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm">Telefone (WhatsApp)</FormLabel>
+                          <FormControl>
+                            <Input 
+                              placeholder="(99) 99999-9999" 
+                              {...field}
+                              data-testid="input-telefone"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </CardContent>
+                </Card>
+
                 <Card>
                   <CardHeader className="pb-4">
                     <CardTitle className="flex items-center gap-2 text-base sm:text-lg">
