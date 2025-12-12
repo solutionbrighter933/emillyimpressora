@@ -60,7 +60,7 @@ Preferred communication style: Simple, everyday language.
 - When customer initiates PIX payment, their data (nome, telefone) is saved to `customers` table
 - A 5-minute timer is scheduled to send recovery webhook if payment not completed
 - If payment is confirmed within 5 minutes, webhook is cancelled
-- Webhook sends personalized message to n8n: https://caralho-n8n.cjrr1u.easypanel.host/webhook-test/emilly
+- Webhook sends personalized message to n8n: https://caralho-n8n.cjrr1u.easypanel.host/webhook/emilly
 - Payload includes: nome, telefone (formatted as 55XXXXXXXXXXX), mensagem, paymentId, valor, status
 
 **In-Memory Fallback**
