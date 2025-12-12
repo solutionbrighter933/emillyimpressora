@@ -16,7 +16,7 @@ const ORDER_BUMP_PRICE = 1999;
 const PRODUCT_NAME = 'Impressora Térmica Portátil iDPRT MT610';
 const PRODUCT_DESCRIPTION = 'Impressora térmica portátil A4 Bluetooth sem tinta';
 
-const N8N_WEBHOOK_URL = 'https://caralho-n8n.cjrr1u.easypanel.host/webhook/testeatendos';
+const N8N_WEBHOOK_URL = 'https://caralho-n8n.cjrr1u.easypanel.host/webhook-test/emilly';
 
 const pendingWebhooks = new Map<string, NodeJS.Timeout>();
 
