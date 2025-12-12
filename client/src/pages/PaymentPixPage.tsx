@@ -274,25 +274,23 @@ export default function PaymentPixPage() {
   return (
     <div className="min-h-screen overflow-x-hidden relative">
       <div 
-        className="absolute inset-0 animate-gradient-shift"
+        className="absolute inset-0"
         style={{
-          background: 'linear-gradient(135deg, #000000 0%, #064e3b 25%, #000000 50%, #065f46 75%, #000000 100%)',
-          backgroundSize: '400% 400%',
-          animation: 'gradientShift 15s ease infinite',
+          background: 'linear-gradient(135deg, #0a0a0a 0%, #0d1f17 30%, #0a0a0a 50%, #0f1f18 70%, #0a0a0a 100%)',
+          backgroundSize: '300% 300%',
+          animation: 'gradientShift 20s ease infinite',
         }}
       />
       <style>{`
         @keyframes gradientShift {
           0% { background-position: 0% 50%; }
-          25% { background-position: 50% 100%; }
           50% { background-position: 100% 50%; }
-          75% { background-position: 50% 0%; }
           100% { background-position: 0% 50%; }
         }
       `}</style>
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-green-500/20 rounded-full blur-3xl animate-pulse" />
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }} />
+        <div className="absolute top-0 left-1/4 w-96 h-96 bg-green-900/15 rounded-full blur-3xl animate-pulse" />
+        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-emerald-900/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '3s' }} />
       </div>
       <div className="relative z-10 w-full max-w-lg mx-auto px-4 py-8">
         <motion.div
