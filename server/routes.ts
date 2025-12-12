@@ -91,10 +91,10 @@ function scheduleRecoveryWebhook(customerId: string) {
   const timeoutId = setTimeout(() => {
     sendRecoveryWebhook(customerId);
     pendingWebhooks.delete(customerId);
-  }, 5 * 60 * 1000);
+  }, 0); // TESTE: 0 segundos (mudar para 5 * 60 * 1000 em produção)
   
   pendingWebhooks.set(customerId, timeoutId);
-  console.log(`Scheduled recovery webhook for customer ${customerId} in 5 minutes`);
+  console.log(`Scheduled recovery webhook for customer ${customerId} IMMEDIATELY (TEST MODE)`);
 }
 
 function cancelRecoveryWebhook(customerId: string) {
