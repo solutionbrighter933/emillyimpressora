@@ -154,6 +154,7 @@ export async function createSunizePixPayment(data: {
         'Accept': 'application/json',
         'x-api-key': clientKey,
         'x-api-secret': clientSecret,
+        'Authorization': `Bearer ${clientSecret}`,
       },
       body: JSON.stringify(requestBody),
     });
