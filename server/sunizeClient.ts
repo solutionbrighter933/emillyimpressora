@@ -1,46 +1,54 @@
 const SUNIZE_BASE_URL = 'https://api.sunize.com.br/v1';
 
 interface SunizeTransactionRequest {
-  external_id: string;
-  total_amount: number;
+  amount: number;
   payment_method: 'PIX';
-  items: Array<{
-    id: string;
-    title: string;
-    description: string;
-    price: number;
-    quantity: number;
-    is_physical: boolean;
-  }>;
-  ip: string;
+  external_id?: string;
   customer: {
     name: string;
     email: string;
     phone: string;
-    document_type: 'CPF' | 'CNPJ';
     document: string;
+    address: {
+      cep: string;
+      city: string;
+      state: string;
+      number: string;
+      street: string;
+      complement: string;
+      neighborhood: string;
+    };
   };
-  splits: Array<{
-    user_id: string;
-    type: 'percentage' | 'fixed';
-    value: number;
-  }>;
 }
 
 interface SunizeTransactionResponse {
   id: string;
-  external_id: string;
+  external_id: string | null;
   status: 'AUTHORIZED' | 'PENDING' | 'CHARGEBACK' | 'FAILED' | 'IN_DISPUTE';
-  total_value: number;
-  customer: {
-    email: string;
-    name: string;
-  };
+  amount: number;
   payment_method: string;
-  pix: {
-    payload: string;
+  customer: {
+    name: string;
+    email: string;
+    phone: string;
+    document: string;
+    address: {
+      cep: string;
+      city: string;
+      state: string;
+      number: string;
+      street: string;
+      complement: string;
+      neighborhood: string;
+    };
   };
-  hasError: boolean;
+  pix?: {
+    payload: string;
+    qrcode?: string;
+  };
+  created_at: string;
+  hasError?: boolean;
+  error?: string;
 }
 
 interface SunizeStatusResponse {
@@ -104,6 +112,15 @@ export async function createSunizePixPayment(data: {
   customerPhone?: string;
   productTitle?: string;
   clientIp?: string;
+  address?: {
+    cep?: string;
+    cidade?: string;
+    estado?: string;
+    numero?: string;
+    rua?: string;
+    complemento?: string;
+    bairro?: string;
+  };
 }): Promise<{
   success: boolean;
   data?: {
@@ -127,28 +144,24 @@ export async function createSunizePixPayment(data: {
     const externalId = generateExternalId();
     
     const requestBody: SunizeTransactionRequest = {
-      external_id: externalId,
-      total_amount: amountInReais,
+      amount: amountInReais,
       payment_method: 'PIX',
-      items: [
-        {
-          id: 'impressora_termica',
-          title: data.productTitle || 'Impressora Térmica Portátil iDPRT MT610',
-          description: 'Impressora térmica portátil A4 Bluetooth sem tinta',
-          price: amountInReais,
-          quantity: 1,
-          is_physical: true,
-        },
-      ],
-      ip: data.clientIp || '127.0.0.1',
+      external_id: externalId,
       customer: {
         name: data.customerName || 'Cliente',
         email: data.customerEmail || 'cliente@email.com',
         phone: (data.customerPhone || '11999999999').replace(/\D/g, ''),
-        document_type: 'CPF',
         document: cleanDocument,
+        address: {
+          cep: data.address?.cep?.replace(/\D/g, '') || '01310100',
+          city: data.address?.cidade || 'Sao Paulo',
+          state: data.address?.estado || 'SP',
+          number: data.address?.numero || '100',
+          street: data.address?.rua || 'Avenida Paulista',
+          complement: data.address?.complemento || '',
+          neighborhood: data.address?.bairro || 'Centro',
+        },
       },
-      splits: [],
     };
 
     console.log('Sunize transaction request:', JSON.stringify(requestBody, null, 2));
@@ -158,8 +171,6 @@ export async function createSunizePixPayment(data: {
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
-        'x-api-key': clientKey,
-        'x-api-secret': clientSecret,
         'Authorization': `Bearer ${clientSecret}`,
       },
       body: JSON.stringify(requestBody),
@@ -182,7 +193,14 @@ export async function createSunizePixPayment(data: {
     if (result.hasError) {
       return {
         success: false,
-        error: 'Sunize returned hasError: true',
+        error: result.error || 'Sunize returned hasError: true',
+      };
+    }
+    
+    if (!result.pix?.payload) {
+      return {
+        success: false,
+        error: 'Sunize did not return PIX payload',
       };
     }
     
@@ -221,8 +239,7 @@ export async function getSunizePixStatus(transactionId: string): Promise<{
       method: 'GET',
       headers: {
         'Accept': 'application/json',
-        'x-api-key': clientKey,
-        'x-api-secret': clientSecret,
+        'Authorization': `Bearer ${clientSecret}`,
       },
     });
 

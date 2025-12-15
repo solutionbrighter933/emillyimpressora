@@ -332,7 +332,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/pix/create', async (req: Request, res: Response) => {
     try {
-      const { orderBump, customerName, customerEmail, customerDocument, customerPhone, specialPrice } = req.body;
+      const { orderBump, customerName, customerEmail, customerDocument, customerPhone, specialPrice, address } = req.body;
 
       let amountInCents: number;
       
@@ -356,6 +356,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           ? `${PRODUCT_NAME} + Kit Completo Profissional` 
           : PRODUCT_NAME,
         clientIp: req.ip || req.headers['x-forwarded-for'] as string || '127.0.0.1',
+        address: address,
       });
 
       if (!result.success || !result.data) {

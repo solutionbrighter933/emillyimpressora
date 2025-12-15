@@ -93,6 +93,16 @@ export default function PaymentPixPage() {
         specialPrice: hasDiscount ? parseFloat(specialPrice || '29.87') : undefined,
         customerName: customerName,
         customerPhone: customerPhone,
+        customerEmail: addressData.email || 'cliente@email.com',
+        address: {
+          cep: addressData.cep || '',
+          cidade: addressData.cidade || '',
+          estado: addressData.estado || '',
+          numero: addressData.numero || '',
+          rua: addressData.rua || '',
+          complemento: addressData.complemento || '',
+          bairro: addressData.bairro || '',
+        },
       });
       const response = await res.json();
 
