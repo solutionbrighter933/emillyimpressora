@@ -2,7 +2,7 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import crypto from "crypto";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
-import { createSunizePixPayment, getSunizePixStatus, mapSunizeStatus } from "./sunizeClient";
+import { createBlackCatPixPayment, getBlackCatPixStatus, mapBlackCatStatus } from "./blackcatClient";
 import { db } from "./db";
 import { customers } from "@shared/schema";
 import { eq } from "drizzle-orm";
@@ -346,7 +346,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         amountInCents += ORDER_BUMP_PRICE;
       }
 
-      const result = await createSunizePixPayment({
+      const result = await createBlackCatPixPayment({
         amountInCents,
         customerName: customerName || 'Cliente',
         customerEmail: customerEmail || 'cliente@email.com',
@@ -360,7 +360,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       if (!result.success || !result.data) {
-        console.error('Sunize error:', result);
+        console.error('BlackCat error:', result);
         return res.status(400).json({ 
           error: 'Erro ao criar pagamento PIX',
           details: result.error
@@ -412,7 +412,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { paymentId } = req.params;
       
-      const result = await getSunizePixStatus(paymentId);
+      const result = await getBlackCatPixStatus(paymentId);
 
       if (!result.success || !result.data) {
         return res.status(400).json({ 
@@ -421,7 +421,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const mappedStatus = mapSunizeStatus(result.data.status);
+      const mappedStatus = mapBlackCatStatus(result.data.status);
       
       if (mappedStatus === 'completed') {
         try {
