@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import crypto from "crypto";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import { createUmbrellaPixPayment, getUmbrellaPixStatus, mapUmbrellaStatus } from "./umbrellaClient";
+import { sendUtmifyPurchase } from "./utmifyClient";
 import { db } from "./db";
 import { customers } from "@shared/schema";
 import { eq } from "drizzle-orm";
@@ -434,6 +435,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             console.log(`Payment confirmed for customer ${customer.id}, webhook cancelled`);
             
             const valueInReais = result.data.amount ? result.data.amount / 100 : customer.amount / 100;
+            const amountInCents = result.data.amount || customer.amount;
+            
             await sendMetaConversionEvent({
               eventName: 'Purchase',
               value: valueInReais,
@@ -443,6 +446,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
               contentName: 'iDPRT MT610 - Impressora Termica Inkless',
               clientIp: req.ip || req.headers['x-forwarded-for'] as string,
               userAgent: req.headers['user-agent'],
+            });
+            
+            await sendUtmifyPurchase({
+              orderId: paymentId,
+              amountInCents: amountInCents,
+              customerName: customer.nome,
+              customerEmail: 'cliente@email.com',
+              customerPhone: customer.telefone,
+              customerDocument: null,
+              productName: 'Impressora Térmica Portátil iDPRT MT610',
+              clientIp: req.ip || req.headers['x-forwarded-for'] as string,
             });
           }
         } catch (dbError) {
