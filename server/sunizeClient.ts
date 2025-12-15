@@ -19,15 +19,6 @@ interface SunizeTransactionRequest {
     phone: string;
     document_type: 'CPF' | 'CNPJ';
     document: string;
-    address?: {
-      cep: string;
-      city: string;
-      state: string;
-      number: string;
-      street: string;
-      complement: string;
-      neighborhood: string;
-    };
   };
 }
 
@@ -151,15 +142,6 @@ export async function createSunizePixPayment(data: {
         phone: (data.customerPhone || '11999999999').replace(/\D/g, ''),
         document_type: 'CPF',
         document: cleanDocument,
-        address: {
-          cep: '01310100',
-          city: 'Sao Paulo',
-          state: 'SP',
-          number: '1000',
-          street: 'Av Paulista',
-          complement: '',
-          neighborhood: 'Bela Vista',
-        },
       },
     };
 
