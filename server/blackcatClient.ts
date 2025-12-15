@@ -17,7 +17,10 @@ interface BlackCatTransactionRequest {
     name: string;
     email: string;
     phone: string;
-    document: string;
+    document: {
+      type: 'cpf' | 'cnpj';
+      number: string;
+    };
     address?: {
       country: string;
       state: string;
@@ -26,7 +29,7 @@ interface BlackCatTransactionRequest {
       street: string;
       streetNumber: string;
       complement?: string;
-      zipcode: string;
+      zipCode: string;
     };
   };
   shipping?: {
@@ -40,7 +43,7 @@ interface BlackCatTransactionRequest {
       street: string;
       streetNumber: string;
       complement?: string;
-      zipcode: string;
+      zipCode: string;
     };
   };
   externalRef?: string;
@@ -185,7 +188,10 @@ export async function createBlackCatPixPayment(data: {
         name: data.customerName || 'Cliente',
         email: data.customerEmail || 'cliente@email.com',
         phone: (data.customerPhone || '11999999999').replace(/\D/g, ''),
-        document: cleanDocument,
+        document: {
+          type: 'cpf',
+          number: cleanDocument,
+        },
         address: {
           country: 'br',
           state: data.address?.estado || 'SP',
@@ -194,7 +200,7 @@ export async function createBlackCatPixPayment(data: {
           street: data.address?.rua || 'Avenida Paulista',
           streetNumber: data.address?.numero || '100',
           complement: data.address?.complemento || '',
-          zipcode: (data.address?.cep || '01310100').replace(/\D/g, ''),
+          zipCode: (data.address?.cep || '01310100').replace(/\D/g, ''),
         },
       },
       shipping: {
@@ -208,7 +214,7 @@ export async function createBlackCatPixPayment(data: {
           street: data.address?.rua || 'Avenida Paulista',
           streetNumber: data.address?.numero || '100',
           complement: data.address?.complemento || '',
-          zipcode: (data.address?.cep || '01310100').replace(/\D/g, ''),
+          zipCode: (data.address?.cep || '01310100').replace(/\D/g, ''),
         },
       },
       externalRef: externalRef,
