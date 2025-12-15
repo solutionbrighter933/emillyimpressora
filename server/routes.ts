@@ -2,7 +2,7 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import crypto from "crypto";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
-import { createBlackCatPixPayment, getBlackCatPixStatus, mapBlackCatStatus } from "./blackcatClient";
+import { createUmbrellaPixPayment, getUmbrellaPixStatus, mapUmbrellaStatus } from "./umbrellaClient";
 import { db } from "./db";
 import { customers } from "@shared/schema";
 import { eq } from "drizzle-orm";
@@ -346,7 +346,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         amountInCents += ORDER_BUMP_PRICE;
       }
 
-      const result = await createBlackCatPixPayment({
+      const result = await createUmbrellaPixPayment({
         amountInCents,
         customerName: customerName || 'Cliente',
         customerEmail: customerEmail || 'cliente@email.com',
@@ -355,12 +355,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         productTitle: orderBump 
           ? `${PRODUCT_NAME} + Kit Completo Profissional` 
           : PRODUCT_NAME,
-        clientIp: req.ip || req.headers['x-forwarded-for'] as string || '127.0.0.1',
-        address: address,
       });
 
       if (!result.success || !result.data) {
-        console.error('BlackCat error:', result);
+        console.error('Umbrella error:', result);
         return res.status(400).json({ 
           error: 'Erro ao criar pagamento PIX',
           details: result.error
@@ -412,7 +410,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { paymentId } = req.params;
       
-      const result = await getBlackCatPixStatus(paymentId);
+      const result = await getUmbrellaPixStatus(paymentId);
 
       if (!result.success || !result.data) {
         return res.status(400).json({ 
@@ -421,7 +419,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const mappedStatus = mapBlackCatStatus(result.data.status);
+      const mappedStatus = mapUmbrellaStatus(result.data.status);
       
       if (mappedStatus === 'completed') {
         try {
