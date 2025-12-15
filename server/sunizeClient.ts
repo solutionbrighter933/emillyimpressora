@@ -20,6 +20,11 @@ interface SunizeTransactionRequest {
     document_type: 'CPF' | 'CNPJ';
     document: string;
   };
+  splits: Array<{
+    user_id: string;
+    type: 'percentage' | 'fixed';
+    value: number;
+  }>;
 }
 
 interface SunizeTransactionResponse {
@@ -143,6 +148,7 @@ export async function createSunizePixPayment(data: {
         document_type: 'CPF',
         document: cleanDocument,
       },
+      splits: [],
     };
 
     console.log('Sunize transaction request:', JSON.stringify(requestBody, null, 2));
