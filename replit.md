@@ -69,13 +69,13 @@ Preferred communication style: Simple, everyday language.
 
 ### Payment Processing
 
-**PIX via Sync Pay** (`server/syncPayClient.ts`)
-- Sync Pay API integration for PIX payments (https://api.syncpayments.com.br)
-- Authentication via client_id + client_secret → Bearer Token (cached for 1 hour)
-- Credentials stored securely: SYNCPAY_CLIENT_ID (env var), SYNCPAY_CLIENT_SECRET (secret)
-- Returns PIX copia e cola code
+**PIX via Sunize** (`server/sunizeClient.ts`)
+- Sunize API integration for PIX payments (https://api.sunize.com.br/v1)
+- Authentication via x-api-key and x-api-secret headers
+- Credentials stored securely: SUNIZE_CLIENT_KEY, SUNIZE_CLIENT_SECRET (secrets)
+- Returns PIX copia e cola code (payload)
 - Status polling every 5 seconds to verify payment completion
-- Status values: pending, completed, failed, refunded
+- Status values: PENDING, AUTHORIZED (paid), FAILED, CHARGEBACK, IN_DISPUTE
 
 **Card Payment Flow (Cart Recovery)**
 - Card payments are simulated as declined to trigger cart recovery
