@@ -51,7 +51,7 @@ interface BlackCatTransactionRequest {
 }
 
 interface BlackCatTransactionResponse {
-  id: string;
+  id: number;
   status: 'pending' | 'processing' | 'authorized' | 'paid' | 'refunded' | 'waiting_payment' | 'refused' | 'chargedback' | 'analyzing' | 'pending_refund';
   amount: number;
   paidAmount?: number;
@@ -59,9 +59,10 @@ interface BlackCatTransactionResponse {
   currency: string;
   paymentMethod: string;
   pix?: {
-    qrCode: string;
-    qrCodeUrl: string;
-    expiresAt: string;
+    qrcode: string;
+    end2EndId?: string;
+    receiptUrl?: string;
+    expirationDate?: string;
   };
   customer: {
     id: string;
@@ -73,16 +74,17 @@ interface BlackCatTransactionResponse {
 }
 
 interface BlackCatStatusResponse {
-  id: string;
+  id: number;
   status: 'pending' | 'processing' | 'authorized' | 'paid' | 'refunded' | 'waiting_payment' | 'refused' | 'chargedback' | 'analyzing' | 'pending_refund';
   amount: number;
   paidAmount?: number;
   currency: string;
   paymentMethod: string;
   pix?: {
-    qrCode: string;
-    qrCodeUrl: string;
-    expiresAt: string;
+    qrcode: string;
+    end2EndId?: string;
+    receiptUrl?: string;
+    expirationDate?: string;
   };
   createdAt: string;
   updatedAt: string;
@@ -247,7 +249,7 @@ export async function createBlackCatPixPayment(data: {
 
     const result: BlackCatTransactionResponse = JSON.parse(responseText);
     
-    if (!result.pix?.qrCode) {
+    if (!result.pix?.qrcode) {
       return {
         success: false,
         error: 'BlackCat did not return PIX QR code',
@@ -257,9 +259,8 @@ export async function createBlackCatPixPayment(data: {
     return {
       success: true,
       data: {
-        id: result.id,
-        pixCode: result.pix.qrCode,
-        qrCodeUrl: result.pix.qrCodeUrl,
+        id: String(result.id),
+        pixCode: result.pix.qrcode,
         amount: data.amountInCents,
         status: result.status,
       },
@@ -308,7 +309,7 @@ export async function getBlackCatPixStatus(transactionId: string): Promise<{
     return {
       success: true,
       data: {
-        id: result.id,
+        id: String(result.id),
         status: result.status,
         amount: result.amount,
         paidAt: result.updatedAt,
