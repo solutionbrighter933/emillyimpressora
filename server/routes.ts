@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import crypto from "crypto";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import { createUmbrellaPixPayment, getUmbrellaPixStatus, mapUmbrellaStatus } from "./umbrellaClient";
-import { sendUtmifyPurchase } from "./utmifyClient";
+import { sendUtmifyPurchase, sendUtmifyPendingOrder } from "./utmifyClient";
 import { db } from "./db";
 import { customers } from "@shared/schema";
 import { eq } from "drizzle-orm";
@@ -392,6 +392,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else {
         console.log('Customer not saved - missing valid name or phone');
       }
+
+      sendUtmifyPendingOrder({
+        orderId: result.data.id,
+        amountInCents: amountInCents,
+        customerName: customerName || 'Cliente',
+        customerEmail: customerEmail || 'cliente@email.com',
+        customerPhone: customerPhone || null,
+        customerDocument: customerDocument || null,
+        productName: orderBump 
+          ? 'Impressora Térmica Portátil iDPRT MT610 + Kit Completo Profissional' 
+          : 'Impressora Térmica Portátil iDPRT MT610',
+        clientIp: req.ip || req.headers['x-forwarded-for'] as string,
+      }).catch(err => console.error('Utmify pending error:', err));
 
       res.status(201).json({
         success: true,
