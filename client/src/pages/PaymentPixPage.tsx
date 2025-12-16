@@ -70,20 +70,6 @@ export default function PaymentPixPage() {
     if (pixDiscountType) {
       setDiscountType(pixDiscountType);
     }
-    
-    // Utmify Pixel
-    (window as any).pixelId = "69406f35ad5cf417951e1f5f";
-    const utmifyScript = document.createElement("script");
-    utmifyScript.setAttribute("async", "");
-    utmifyScript.setAttribute("defer", "");
-    utmifyScript.setAttribute("src", "https://cdn.utmify.com.br/scripts/pixel/pixel.js");
-    document.head.appendChild(utmifyScript);
-    
-    return () => {
-      if (utmifyScript.parentNode) {
-        utmifyScript.parentNode.removeChild(utmifyScript);
-      }
-    };
   }, []);
 
   const generatePix = async () => {

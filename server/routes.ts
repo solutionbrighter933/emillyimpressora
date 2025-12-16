@@ -2,7 +2,7 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import crypto from "crypto";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
-import { createNitroPixPayment, getNitroPixStatus, mapNitroStatus } from "./nitroClient";
+import { createUmbrellaPixPayment, getUmbrellaPixStatus, mapUmbrellaStatus } from "./umbrellaClient";
 import { sendUtmifyPurchase } from "./utmifyClient";
 import { db } from "./db";
 import { customers } from "@shared/schema";
@@ -347,7 +347,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         amountInCents += ORDER_BUMP_PRICE;
       }
 
-      const result = await createNitroPixPayment({
+      const result = await createUmbrellaPixPayment({
         amountInCents,
         customerName: customerName || 'Cliente',
         customerEmail: customerEmail || 'cliente@email.com',
@@ -359,7 +359,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       if (!result.success || !result.data) {
-        console.error('Nitro error:', result);
+        console.error('Umbrella error:', result);
         return res.status(400).json({ 
           error: 'Erro ao criar pagamento PIX',
           details: result.error
@@ -411,7 +411,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { paymentId } = req.params;
       
-      const result = await getNitroPixStatus(paymentId);
+      const result = await getUmbrellaPixStatus(paymentId);
 
       if (!result.success || !result.data) {
         return res.status(400).json({ 
@@ -420,7 +420,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const mappedStatus = mapNitroStatus(result.data.status);
+      const mappedStatus = mapUmbrellaStatus(result.data.status);
       
       if (mappedStatus === 'completed') {
         try {
