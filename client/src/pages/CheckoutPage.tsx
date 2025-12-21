@@ -143,9 +143,6 @@ export default function CheckoutPage() {
               <p className="font-extrabold text-sm sm:text-base leading-tight bg-gradient-to-b from-[#111111] to-[#666666] bg-clip-text text-transparent">
                 1 dia útil! <span className="text-[#B1D34B]">Entrega Full</span> com Parceria Mercado Livre Envios
               </p>
-              <p className="text-[#333333]/70 text-xs sm:text-sm font-bold">
-                Receba seu pedido amanhã em casa
-              </p>
             </div>
           </div>
           <div className="flex-shrink-0 relative group">
