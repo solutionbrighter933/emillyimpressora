@@ -149,8 +149,8 @@ export default function CheckoutPage() {
             </div>
           </div>
           <div className="flex-shrink-0 relative group">
-            <div className="absolute inset-0 bg-white blur-xl rounded-full animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-            <div className="absolute inset-0 bg-white/60 blur-lg rounded-full animate-[pulse_2s_infinite] pointer-events-none" />
+            <div className="absolute inset-0 bg-white blur-xl rounded-full animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-1000" />
+            <div className="absolute inset-0 bg-white/60 blur-lg rounded-full animate-[pulse_6s_infinite] pointer-events-none" />
             <img 
               src={mercadoEnviosLogo} 
               alt="Mercado Envios" 
