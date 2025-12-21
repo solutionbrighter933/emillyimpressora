@@ -120,22 +120,23 @@ export default function CheckoutPage() {
       {/* Banner de Entrega Full */}
       <div className="relative bg-[#FFF159] py-3 px-4 shadow-lg border-b border-black/5 overflow-hidden">
         <div 
-          className="absolute inset-0 opacity-30 pointer-events-none"
+          className="absolute inset-0 opacity-40 pointer-events-none"
           style={{
-            background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent)',
+            background: 'linear-gradient(90deg, #FFF159, #FFDB15, #FFF159)',
             backgroundSize: '200% 100%',
-            animation: 'shimmer 3s infinite linear'
+            animation: 'gradientShift 3s infinite linear'
           }}
         />
         <style>{`
-          @keyframes shimmer {
-            0% { background-position: -200% 0; }
-            100% { background-position: 200% 0; }
+          @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
           }
         `}</style>
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-4 relative z-10">
           <div className="flex items-center gap-3">
-            <div className="bg-[#3483FA] p-1.5 rounded-full shadow-md animate-pulse">
+            <div className="bg-[#3483FA] p-1.5 rounded-full shadow-md animate-bounce">
               <Zap className="w-4 h-4 text-white fill-white" />
             </div>
             <div>
@@ -151,7 +152,7 @@ export default function CheckoutPage() {
             <img 
               src={mercadoEnviosLogo} 
               alt="Mercado Envios" 
-              className="h-8 sm:h-10 w-auto" 
+              className="h-9 sm:h-11 w-auto drop-shadow-sm" 
             />
           </div>
         </div>
