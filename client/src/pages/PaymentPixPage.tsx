@@ -157,7 +157,7 @@ export default function PaymentPixPage() {
   }, [pixData, timeLeft, paymentStatus]);
 
   const confirmPayment = (paidAmount: number) => {
-    console.log('=== PAYMENT CONFIRMED BY SYNC PAY ===');
+    console.log('=== PAYMENT CONFIRMED BY PARADISE PAGS ===');
     console.log('PIX Amount Paid:', paidAmount);
     sessionStorage.setItem('mainPurchaseConfirmed', 'true');
     sessionStorage.setItem('purchaseAmount', paidAmount.toString());

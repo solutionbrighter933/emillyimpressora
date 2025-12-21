@@ -401,7 +401,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         customerName: customerName || 'Cliente',
         customerEmail: customerEmail || 'cliente@email.com',
         customerPhone: customerPhone || null,
-        customerDocument: customerDocument || null,
+        customerDocument: customerDocument || '00000000000',
         productName: orderBump 
           ? 'Impressora Térmica Portátil iDPRT MT610 + Kit Completo Profissional' 
           : 'Impressora Térmica Portátil iDPRT MT610',
