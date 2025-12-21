@@ -114,10 +114,13 @@ export default function HeroSection() {
             initial={{ opacity: 0, scale: 0.9 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.5, delay: 0.3 }}
-            className="relative inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/10 border border-red-500/30 backdrop-blur-sm overflow-visible"
+            className="relative inline-flex items-center gap-2 px-6 py-3 rounded-full bg-red-600/20 border border-red-500/40 backdrop-blur-md overflow-visible group"
           >
-            <div className="absolute inset-0 bg-red-500/20 blur-xl rounded-full animate-pulse" />
-            <span className="relative text-sm font-bold text-red-400">🎄 Natal com 55% Off!</span>
+            <div className="absolute inset-0 bg-red-600/40 blur-2xl rounded-full animate-pulse scale-110" />
+            <div className="absolute inset-0 bg-red-500/30 blur-3xl rounded-full animate-ping opacity-50" />
+            <span className="relative text-base font-extrabold text-red-400 drop-shadow-[0_0_8px_rgba(239,68,68,0.8)] tracking-wide">
+              🎄 Natal com 55% Off!
+            </span>
           </motion.div>
         </div>
 
