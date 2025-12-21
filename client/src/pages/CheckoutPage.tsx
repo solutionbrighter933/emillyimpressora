@@ -140,7 +140,7 @@ export default function CheckoutPage() {
               <Zap className="w-4 h-4 text-white fill-white" />
             </div>
             <div>
-              <p className="font-extrabold text-sm sm:text-base leading-tight bg-gradient-to-b from-[#111111] to-[#666666] bg-clip-text text-transparent">
+              <p className="font-extrabold text-sm sm:text-base leading-tight bg-gradient-to-r from-[#003399] to-[#33CC33] bg-clip-text text-transparent">
                 1 dia útil! Entrega Full com Parceria Mercado Livre Envios
               </p>
               <p className="text-[#333333]/70 text-xs sm:text-sm font-bold">
