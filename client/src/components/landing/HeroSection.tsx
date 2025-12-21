@@ -63,6 +63,32 @@ export default function HeroSection() {
       className="relative min-h-screen flex flex-col items-center justify-center px-4 pt-16 pb-8 overflow-hidden"
       data-testid="hero-section"
     >
+      <div className="absolute inset-0 z-10 pointer-events-none">
+        {[...Array(20)].map((_, i) => (
+          <motion.div
+            key={i}
+            className="absolute text-white/40 text-sm select-none"
+            initial={{ 
+              top: -20, 
+              left: `${Math.random() * 100}%`,
+              opacity: Math.random() * 0.5 + 0.2
+            }}
+            animate={{ 
+              top: '100%',
+              left: `${(Math.random() * 100)}%`,
+              rotate: 360
+            }}
+            transition={{ 
+              duration: Math.random() * 10 + 10,
+              repeat: Infinity,
+              ease: "linear",
+              delay: Math.random() * 10
+            }}
+          >
+            ❄
+          </motion.div>
+        ))}
+      </div>
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-background/50 to-background z-10 pointer-events-none" />
       <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-purple-500/20 rounded-full blur-3xl animate-pulse-glow" />
       <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-pink-500/15 rounded-full blur-3xl animate-pulse-glow" style={{ animationDelay: "1s" }} />
@@ -73,15 +99,27 @@ export default function HeroSection() {
         transition={{ duration: 0.8 }}
         className="relative z-20 text-center max-w-4xl mx-auto"
       >
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card/50 border border-border mb-6 backdrop-blur-sm"
-        >
-          <img src={usaFlagImage} alt="USA Flag" className="w-5 h-4 object-cover rounded-sm" />
-          <span className="text-sm text-muted-foreground">Produto Importado</span>
-        </motion.div>
+        <div className="flex flex-wrap justify-center gap-4 mb-6">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card/50 border border-border backdrop-blur-sm"
+          >
+            <img src={usaFlagImage} alt="USA Flag" className="w-5 h-4 object-cover rounded-sm" />
+            <span className="text-sm text-muted-foreground">Produto Importado</span>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.5, delay: 0.3 }}
+            className="relative inline-flex items-center gap-2 px-4 py-2 rounded-full bg-red-500/10 border border-red-500/30 backdrop-blur-sm overflow-visible"
+          >
+            <div className="absolute inset-0 bg-red-500/20 blur-xl rounded-full animate-pulse" />
+            <span className="relative text-sm font-bold text-red-400">🎄 Natal com 55% Off!</span>
+          </motion.div>
+        </div>
 
         <motion.h1
           initial={{ opacity: 0, y: 20 }}
