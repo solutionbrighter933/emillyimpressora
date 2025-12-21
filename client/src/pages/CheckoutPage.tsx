@@ -118,26 +118,40 @@ export default function CheckoutPage() {
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
       {/* Banner de Entrega Full */}
-      <div className="bg-gradient-to-r from-blue-600 to-indigo-700 py-3 px-4 shadow-lg border-b border-white/10">
-        <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
+      <div className="relative bg-[#FFF159] py-3 px-4 shadow-lg border-b border-black/5 overflow-hidden">
+        <div 
+          className="absolute inset-0 opacity-30 pointer-events-none"
+          style={{
+            background: 'linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent)',
+            backgroundSize: '200% 100%',
+            animation: 'shimmer 3s infinite linear'
+          }}
+        />
+        <style>{`
+          @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+          }
+        `}</style>
+        <div className="max-w-4xl mx-auto flex items-center justify-between gap-4 relative z-10">
           <div className="flex items-center gap-3">
-            <div className="bg-yellow-400 p-1.5 rounded-full animate-bounce shadow-glow-yellow">
-              <Zap className="w-4 h-4 text-blue-900 fill-blue-900" />
+            <div className="bg-[#3483FA] p-1.5 rounded-full shadow-md animate-pulse">
+              <Zap className="w-4 h-4 text-white fill-white" />
             </div>
             <div>
-              <p className="text-white font-bold text-sm sm:text-base leading-tight">
+              <p className="text-[#333333] font-extrabold text-sm sm:text-base leading-tight">
                 1 dia útil! Entrega Full com Parceria
               </p>
-              <p className="text-blue-100 text-xs sm:text-sm font-medium opacity-90">
+              <p className="text-[#333333]/70 text-xs sm:text-sm font-bold">
                 Receba seu pedido amanhã em casa
               </p>
             </div>
           </div>
-          <div className="hidden sm:block">
+          <div className="flex-shrink-0">
             <img 
               src={mercadoEnviosLogo} 
               alt="Mercado Envios" 
-              className="h-10 sm:h-12 w-auto brightness-0 invert" 
+              className="h-8 sm:h-10 w-auto" 
             />
           </div>
         </div>
