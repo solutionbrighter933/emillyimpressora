@@ -46,6 +46,7 @@
   --font-sans: Inter, sans-serif;
   --font-serif: Georgia, serif;
   --font-mono: JetBrains Mono, monospace;
+  --font-proxima: 'Montserrat', sans-serif;
   --radius: .5rem;
   --shadow-2xs: 0px 2px 4px 0px hsl(230 25% 3% / 0.3);
   --shadow-xs: 0px 2px 4px 0px hsl(230 25% 3% / 0.3);

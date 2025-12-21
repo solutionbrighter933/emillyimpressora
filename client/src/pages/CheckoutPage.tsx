@@ -135,11 +135,11 @@ export default function CheckoutPage() {
           }
         `}</style>
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-4 relative z-10">
-          <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3">
             <div className="bg-[#2D3277] p-1.5 rounded-full shadow-md animate-bounce">
               <Zap className="w-4 h-4 text-white fill-white" />
             </div>
-            <div>
+            <div className="font-['Montserrat']">
               <p className="font-extrabold text-sm sm:text-base leading-tight bg-gradient-to-b from-[#111111] to-[#666666] bg-clip-text text-transparent">
                 1 dia útil! <span className="text-[#B1D34B]">Entrega Full</span> com Parceria Mercado Livre Envios
               </p>
