@@ -2,7 +2,7 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import crypto from "crypto";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
-import { createUmbrellaPixPayment, getUmbrellaPixStatus, mapUmbrellaStatus } from "./umbrellaClient";
+import { createPodpayPixPayment, getPodpayPixStatus, mapPodpayStatus } from "./podpayClient";
 import { sendUtmifyPurchase, sendUtmifyPendingOrder } from "./utmifyClient";
 import { db } from "./db";
 import { customers } from "@shared/schema";
@@ -347,7 +347,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         amountInCents += ORDER_BUMP_PRICE;
       }
 
-      const result = await createUmbrellaPixPayment({
+      const result = await createPodpayPixPayment({
         amountInCents,
         customerName: customerName || 'Cliente',
         customerEmail: customerEmail || 'cliente@email.com',
@@ -359,7 +359,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       if (!result.success || !result.data) {
-        console.error('Umbrella error:', result);
+        console.error('Podpay error:', result);
         return res.status(400).json({ 
           error: 'Erro ao criar pagamento PIX',
           details: result.error
@@ -424,7 +424,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { paymentId } = req.params;
       
-      const result = await getUmbrellaPixStatus(paymentId);
+      const result = await getPodpayPixStatus(paymentId);
 
       if (!result.success || !result.data) {
         return res.status(400).json({ 
@@ -433,7 +433,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const mappedStatus = mapUmbrellaStatus(result.data.status);
+      const mappedStatus = mapPodpayStatus(result.data.status);
       
       if (mappedStatus === 'completed') {
         try {

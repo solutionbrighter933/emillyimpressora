@@ -46,3 +46,5 @@ integrations = ["stripe:1.0.0", "javascript_stripe:1.0.0"]
 [userenv.shared]
 SYNCPAY_CLIENT_ID = "dc0a8c7f-45ef-429d-9129-de5fdbd4b291"
 SYNCPAY_BASE_URL = "https://api.syncpayments.com.br"
+PODPAY_PUBLIC_KEY = "pk_AEUH4bNYI-6K1nPkgxC4aBoPO1IoNPe1DD3nb2kPzAC03gy4"
+PODPAY_SECRET_KEY = "sk_L2-qwK5AaEajhpulGGQFXKx_Wj9nywSthgdRbm8LFlyDp4Cv"
