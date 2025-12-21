@@ -24,7 +24,10 @@ export async function createPodpayPixPayment(data: {
       customer: {
         name: data.customerName,
         email: data.customerEmail,
-        document: data.customerDocument.replace(/\D/g, ''),
+        document: {
+          number: data.customerDocument.replace(/\D/g, '') || '00000000000',
+          type: 'cpf'
+        },
         phoneNumber: data.customerPhone.replace(/\D/g, ''),
       },
       items: [
