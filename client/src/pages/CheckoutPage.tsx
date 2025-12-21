@@ -118,11 +118,11 @@ export default function CheckoutPage() {
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
       {/* Banner de Entrega Full */}
-      <div className="relative bg-[#FFF159] py-3 px-4 shadow-lg border-b border-black/5 overflow-hidden">
+      <div className="relative bg-[#FFE600] py-3 px-4 shadow-lg border-b border-black/5 overflow-hidden">
         <div 
           className="absolute inset-0 opacity-40 pointer-events-none"
           style={{
-            background: 'linear-gradient(90deg, #FFF159, #FFDB15, #FFF159)',
+            background: 'linear-gradient(90deg, #FFE600, #FFCC00, #FFE600)',
             backgroundSize: '200% 100%',
             animation: 'gradientShift 3s infinite linear'
           }}
