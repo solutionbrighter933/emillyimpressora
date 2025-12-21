@@ -85,6 +85,9 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
     trackInitiateCheckout(totalPrice, 1);
   }, [paymentMethod, orderBump]);
 
