@@ -84,6 +84,7 @@ export default function CheckoutPage() {
   const totalPrice = basePrice + orderBumpTotal;
 
   useEffect(() => {
+    window.scrollTo(0, 0);
     trackInitiateCheckout(totalPrice, 1);
   }, [paymentMethod, orderBump]);
 
