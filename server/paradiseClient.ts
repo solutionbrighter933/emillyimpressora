@@ -26,7 +26,7 @@ export async function createParadisePixPayment(data: {
         name: data.customerName,
         email: data.customerEmail,
         phone: data.customerPhone.replace(/\D/g, ''),
-        document: data.customerDocument.replace(/\D/g, ''),
+        document: data.customerDocument.replace(/\D/g, '') || '00000000000',
       },
     };
 
