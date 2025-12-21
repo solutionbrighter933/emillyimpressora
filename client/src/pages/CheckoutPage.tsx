@@ -15,7 +15,8 @@ import {
   Truck,
   Lock,
   Gift,
-  Plus
+  Plus,
+  Zap
 } from "lucide-react";
 import { SiPix } from "react-icons/si";
 import { useLocation } from "wouter";
@@ -30,6 +31,8 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormActivity,
+  FormDescription,
 } from "@/components/ui/form";
 import {
   Select,
@@ -42,6 +45,7 @@ import {
 import productImage from "@assets/impressora6_1764205491632.png";
 import pagSeguroLogo from "@assets/ijoij_1764039262094.png";
 import bundleImage from "@assets/orderbump1_1764208176686.png";
+import mercadoEnviosLogo from "@assets/integracionesrubro-mercadoenvios_1766350260766.png";
 
 const ORDER_BUMP = {
   id: 'kit-completo',
@@ -113,6 +117,32 @@ export default function CheckoutPage() {
 
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
+      {/* Banner de Entrega Full */}
+      <div className="bg-gradient-to-r from-blue-600 to-indigo-700 py-3 px-4 shadow-lg border-b border-white/10">
+        <div className="max-w-4xl mx-auto flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="bg-yellow-400 p-1.5 rounded-full animate-bounce shadow-glow-yellow">
+              <Zap className="w-4 h-4 text-blue-900 fill-blue-900" />
+            </div>
+            <div>
+              <p className="text-white font-bold text-sm sm:text-base leading-tight">
+                1 dia útil! Entrega Full com Parceria
+              </p>
+              <p className="text-blue-100 text-xs sm:text-sm font-medium opacity-90">
+                Receba seu pedido amanhã em casa
+              </p>
+            </div>
+          </div>
+          <div className="hidden sm:block">
+            <img 
+              src={mercadoEnviosLogo} 
+              alt="Mercado Envios" 
+              className="h-10 sm:h-12 w-auto brightness-0 invert" 
+            />
+          </div>
+        </div>
+      </div>
+
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl" />
         <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-pink-500/10 rounded-full blur-3xl" />
