@@ -492,6 +492,54 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/webhooks/paradise', async (req: Request, res: Response) => {
+    try {
+      const { transaction_id, status, amount, customer } = req.body;
+      console.log(`Paradise Webhook received: ID ${transaction_id}, Status: ${status}`);
+
+      if (status === 'approved') {
+        const [customerDb] = await db.select().from(customers).where(eq(customers.paymentId, transaction_id.toString()));
+        
+        if (customerDb && customerDb.paymentStatus !== 'completed') {
+          cancelRecoveryWebhook(customerDb.id);
+          
+          await db.update(customers)
+            .set({ paymentStatus: 'completed' })
+            .where(eq(customers.id, customerDb.id));
+
+          const valueInReais = amount / 100;
+          
+          await sendMetaConversionEvent({
+            eventName: 'Purchase',
+            value: valueInReais,
+            currency: 'BRL',
+            phone: customerDb.telefone,
+            contentId: 'impressora_termica',
+            contentName: 'iDPRT MT610 - Impressora Termica Inkless',
+            clientIp: req.ip || req.headers['x-forwarded-for'] as string,
+            userAgent: req.headers['user-agent'],
+          });
+          
+          await sendUtmifyPurchase({
+            orderId: transaction_id.toString(),
+            amountInCents: amount,
+            customerName: customerDb.nome,
+            customerEmail: customer?.email || 'cliente@email.com',
+            customerPhone: customerDb.telefone,
+            customerDocument: customer?.document || null,
+            productName: 'Impressora Térmica Portátil iDPRT MT610',
+            clientIp: req.ip || req.headers['x-forwarded-for'] as string,
+          });
+        }
+      }
+
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error('Paradise Webhook error:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   app.post('/api/chat/emilly', async (req: Request, res: Response) => {
     try {
       const { message, history } = req.body;
