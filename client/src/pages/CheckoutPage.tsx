@@ -141,18 +141,20 @@ export default function CheckoutPage() {
             </div>
             <div>
               <p className="text-[#333333] font-extrabold text-sm sm:text-base leading-tight">
-                1 dia útil! Entrega Full com Parceria
+                1 dia útil! Entrega Full com Parceria Mercado Livre Envios
               </p>
               <p className="text-[#333333]/70 text-xs sm:text-sm font-bold">
                 Receba seu pedido amanhã em casa
               </p>
             </div>
           </div>
-          <div className="flex-shrink-0">
+          <div className="flex-shrink-0 relative group">
+            <div className="absolute inset-0 bg-white blur-xl rounded-full animate-pulse opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <div className="absolute inset-0 bg-white/60 blur-lg rounded-full animate-[pulse_2s_infinite] pointer-events-none" />
             <img 
               src={mercadoEnviosLogo} 
               alt="Mercado Envios" 
-              className="h-9 sm:h-11 w-auto drop-shadow-sm" 
+              className="h-9 sm:h-11 w-auto drop-shadow-sm relative z-10" 
             />
           </div>
         </div>
