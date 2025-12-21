@@ -129,7 +129,7 @@ export async function sendUtmifyPendingOrder(params: {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-api-token': apiToken,
+        'Authorization': `Bearer ${apiToken}`,
       },
       body: JSON.stringify(payload),
     });
@@ -227,7 +227,7 @@ export async function sendUtmifyPurchase(params: {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        'x-api-token': apiToken,
+        'Authorization': `Bearer ${apiToken}`,
       },
       body: JSON.stringify(payload),
     });
