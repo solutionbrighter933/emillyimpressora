@@ -141,7 +141,7 @@ export default function CheckoutPage() {
             </div>
             <div className="font-['Montserrat']">
               <p className="font-extrabold text-sm sm:text-base leading-tight bg-gradient-to-b from-[#111111] to-[#666666] bg-clip-text text-transparent">
-                1 dia útil! <span className="text-black">Entrega Full</span> com Parceria Mercado Livre Envios
+                1 dia útil! Entrega Full com Parceria Mercado Livre Envios
               </p>
             </div>
           </div>
