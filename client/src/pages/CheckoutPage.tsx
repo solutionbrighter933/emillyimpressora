@@ -141,7 +141,7 @@ export default function CheckoutPage() {
             </div>
             <div>
               <p className="font-extrabold text-sm sm:text-base leading-tight bg-gradient-to-b from-[#111111] to-[#666666] bg-clip-text text-transparent">
-                1 dia útil! Entrega Full com Parceria Mercado Livre Envios
+                1 dia útil! <span className="text-[#00A650]">Entrega Full</span> com Parceria Mercado Livre Envios
               </p>
               <p className="text-[#333333]/70 text-xs sm:text-sm font-bold">
                 Receba seu pedido amanhã em casa
@@ -406,7 +406,7 @@ export default function CheckoutPage() {
                       <div className="mt-4 p-3 rounded-lg bg-green-500/10 border border-green-500/30">
                         <p className="text-sm text-green-400 font-medium text-center flex items-center justify-center gap-2">
                           <Truck className="w-4 h-4" />
-                          Seu produto chegará em até 2 dias úteis!!
+                          Seu produto chegará em até 1 dia útil!
                         </p>
                       </div>
                     )}
