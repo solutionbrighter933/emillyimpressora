@@ -2,7 +2,7 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import crypto from "crypto";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
-import { createPodpayPixPayment, getPodpayPixStatus, mapPodpayStatus } from "./podpayClient";
+import { createParadisePixPayment, getParadisePixStatus, mapParadiseStatus } from "./paradiseClient";
 import { sendUtmifyPurchase, sendUtmifyPendingOrder } from "./utmifyClient";
 import { db } from "./db";
 import { customers } from "@shared/schema";
@@ -347,7 +347,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         amountInCents += ORDER_BUMP_PRICE;
       }
 
-      const result = await createPodpayPixPayment({
+      const result = await createParadisePixPayment({
         amountInCents,
         customerName: customerName || 'Cliente',
         customerEmail: customerEmail || 'cliente@email.com',
@@ -356,10 +356,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         productTitle: orderBump 
           ? `${PRODUCT_NAME} + Kit Completo Profissional` 
           : PRODUCT_NAME,
+        reference: `ORDER-${Date.now()}`,
+        productHash: process.env.PARADISE_PRODUCT_HASH || '',
       });
 
       if (!result.success || !result.data) {
-        console.error('Podpay error:', result);
+        console.error('Paradise error:', result);
         return res.status(400).json({ 
           error: 'Erro ao criar pagamento PIX',
           details: result.error
@@ -424,7 +426,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { paymentId } = req.params;
       
-      const result = await getPodpayPixStatus(paymentId);
+      const result = await getParadisePixStatus(paymentId);
 
       if (!result.success || !result.data) {
         return res.status(400).json({ 
@@ -433,7 +435,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const mappedStatus = mapPodpayStatus(result.data.status);
+      const mappedStatus = mapParadiseStatus(result.data.status);
       
       if (mappedStatus === 'completed') {
         try {
