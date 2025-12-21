@@ -74,7 +74,7 @@ export default function EmillyChat() {
 
   return (
     <>
-      <div className="fixed bottom-6 left-6 z-[9999] flex flex-col items-start gap-2">
+      <div className="fixed bottom-4 right-4 sm:bottom-6 sm:left-6 z-[9999] flex flex-col items-end sm:items-start gap-2">
         <AnimatePresence>
           {!isOpen && (
             <motion.div
@@ -83,17 +83,17 @@ export default function EmillyChat() {
               exit={{ opacity: 0, y: 10, scale: 0.9 }}
               className="bg-card/95 backdrop-blur-sm border border-border rounded-xl px-4 py-2 shadow-lg max-w-[200px]"
             >
-              <p className="text-sm font-medium text-foreground">
+              <p className="text-sm font-medium text-foreground text-right sm:text-left">
                 Tire suas dúvidas comigo!
               </p>
-              <div className="absolute -bottom-2 left-8 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-card/95" />
+              <div className="absolute -bottom-2 right-8 sm:right-auto sm:left-8 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-card/95" />
             </motion.div>
           )}
         </AnimatePresence>
 
         <motion.button
           onClick={() => setIsOpen(!isOpen)}
-          className="relative w-20 h-20 rounded-full overflow-visible focus:outline-none group"
+          className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-visible focus:outline-none group"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           data-testid="button-emilly-chat"
@@ -128,7 +128,7 @@ export default function EmillyChat() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
             transition={{ duration: 0.2 }}
-            className="fixed bottom-32 left-6 z-[9999] w-[350px] sm:w-[400px]"
+            className="fixed bottom-24 right-4 left-4 sm:bottom-32 sm:left-6 sm:right-auto z-[9999] w-auto sm:w-[400px]"
           >
             <Card className="border-border/50 shadow-2xl overflow-hidden">
               <div className="gradient-bg p-4 flex items-center gap-3">
