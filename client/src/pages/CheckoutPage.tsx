@@ -136,7 +136,7 @@ export default function CheckoutPage() {
         `}</style>
         <div className="max-w-4xl mx-auto flex items-center justify-between gap-4 relative z-10">
           <div className="flex items-center gap-3">
-            <div className="bg-[#1E40AF] p-1.5 rounded-full shadow-md animate-bounce">
+            <div className="bg-[#2D3277] p-1.5 rounded-full shadow-md animate-bounce">
               <Zap className="w-4 h-4 text-white fill-white" />
             </div>
             <div>
