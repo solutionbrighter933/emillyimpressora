@@ -2,7 +2,7 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import crypto from "crypto";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
-import { createParadisePixPayment, getParadisePixStatus, mapParadiseStatus } from "./paradiseClient";
+import { createUmbrellaPixPayment, getUmbrellaPixStatus, mapUmbrellaStatus } from "./umbrellaClient";
 import { sendUtmifyPurchase, sendUtmifyPendingOrder } from "./utmifyClient";
 import { db } from "./db";
 import { customers } from "@shared/schema";
@@ -347,7 +347,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         amountInCents += ORDER_BUMP_PRICE;
       }
 
-      const result = await createParadisePixPayment({
+      const result = await createUmbrellaPixPayment({
         amountInCents,
         customerName: customerName || 'Cliente',
         customerEmail: customerEmail || 'cliente@email.com',
@@ -356,12 +356,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         productTitle: orderBump 
           ? `${PRODUCT_NAME} + Kit Completo Profissional` 
           : PRODUCT_NAME,
-        reference: `ORDER-${Date.now()}`,
-        productHash: process.env.PARADISE_PRODUCT_HASH || '',
       });
 
       if (!result.success || !result.data) {
-        console.error('Paradise error:', result);
+        console.error('Umbrella error:', result);
         return res.status(400).json({ 
           error: 'Erro ao criar pagamento PIX',
           details: result.error
@@ -426,7 +424,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { paymentId } = req.params;
       
-      const result = await getParadisePixStatus(paymentId);
+      const result = await getUmbrellaPixStatus(paymentId);
 
       if (!result.success || !result.data) {
         return res.status(400).json({ 
@@ -435,7 +433,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const mappedStatus = mapParadiseStatus(result.data.status);
+      const mappedStatus = mapUmbrellaStatus(result.data.status);
       
       if (mappedStatus === 'completed') {
         try {
@@ -492,10 +490,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/webhooks/paradise', async (req: Request, res: Response) => {
+  app.post('/api/webhooks/umbrella', async (req: Request, res: Response) => {
     try {
       const { transaction_id, status, amount, customer } = req.body;
-      console.log(`Paradise Webhook received: ID ${transaction_id}, Status: ${status}`);
+      console.log(`Umbrella Webhook received: ID ${transaction_id}, Status: ${status}`);
 
       if (status === 'approved') {
         const [customerDb] = await db.select().from(customers).where(eq(customers.paymentId, transaction_id.toString()));
@@ -535,7 +533,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({ success: true });
     } catch (error: any) {
-      console.error('Paradise Webhook error:', error);
+      console.error('Umbrella Webhook error:', error);
       res.status(500).json({ error: error.message });
     }
   });
