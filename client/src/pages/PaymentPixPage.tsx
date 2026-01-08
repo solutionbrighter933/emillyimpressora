@@ -162,11 +162,12 @@ export default function PaymentPixPage() {
     sessionStorage.setItem('mainPurchaseConfirmed', 'true');
     sessionStorage.setItem('purchaseAmount', paidAmount.toString());
     
-    if (!purchaseEventFired) {
+    if (!purchaseEventFired && pixData) {
       console.log('=== FIRING META PIXEL PURCHASE EVENT ON PAYMENT CONFIRMED ===');
-      trackPurchase(paidAmount);
+      const eventId = `purchase_${pixData.paymentId}`;
+      trackPurchase(paidAmount, { eventID: eventId });
       setPurchaseEventFired(true);
-      console.log('Meta Pixel Purchase event fired with value:', paidAmount);
+      console.log('Meta Pixel Purchase event fired with value:', paidAmount, 'EventID:', eventId);
     }
   };
 

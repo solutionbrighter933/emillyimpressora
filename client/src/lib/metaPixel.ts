@@ -54,8 +54,14 @@ export const trackAddPaymentInfo = (paymentMethod: string) => {
   }
 };
 
-export const trackPurchase = (value: number, contentId: string = 'impressora_termica', contentName: string = 'iDPRT MT610 - Impressora Térmica Inkless') => {
+export const trackPurchase = (value: number, options: { eventID?: string, contentId?: string, contentName?: string } = {}) => {
   if (typeof window !== 'undefined' && window.fbq) {
+    const { 
+      eventID, 
+      contentId = 'impressora_termica', 
+      contentName = 'iDPRT MT610 - Impressora Térmica Inkless' 
+    } = options;
+    
     window.fbq('track', 'Purchase', {
       value: value,
       currency: 'BRL',
@@ -63,7 +69,7 @@ export const trackPurchase = (value: number, contentId: string = 'impressora_ter
       content_name: contentName,
       content_type: 'product',
       num_items: 1,
-    });
+    }, eventID ? { eventID } : undefined);
   }
 };
 

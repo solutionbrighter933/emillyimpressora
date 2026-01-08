@@ -25,6 +25,7 @@ async function sendMetaConversionEvent(params: {
   contentName?: string;
   clientIp?: string;
   userAgent?: string;
+  eventId: string;
 }) {
   if (!META_ACCESS_TOKEN) {
     console.log('META_ACCESS_TOKEN not configured, skipping Conversions API');
@@ -32,7 +33,6 @@ async function sendMetaConversionEvent(params: {
   }
 
   try {
-    const eventId = crypto.randomUUID();
     const eventTime = Math.floor(Date.now() / 1000);
 
     const userData: Record<string, string> = {};
@@ -54,7 +54,7 @@ async function sendMetaConversionEvent(params: {
       data: [{
         event_name: params.eventName,
         event_time: eventTime,
-        event_id: eventId,
+        event_id: params.eventId,
         action_source: 'website',
         user_data: userData,
         custom_data: {
@@ -450,7 +450,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const valueInReais = result.data.amount ? result.data.amount / 100 : customer.amount / 100;
             const amountInCents = result.data.amount || customer.amount;
             
-            console.log(`=== NOTIFYING META & UTMIFY: ${customer.nome} - R$ ${valueInReais} ===`);
+            // Use the same paymentId as eventId for deduplication between Pixel and CAPI
+            const eventId = `purchase_${paymentId}`;
+            
+            console.log(`=== NOTIFYING META & UTMIFY: ${customer.nome} - R$ ${valueInReais} (EventID: ${eventId}) ===`);
             
             // Wait for notifications to complete before proceeding
             try {
@@ -464,6 +467,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   contentName: 'iDPRT MT610 - Impressora Termica Inkless',
                   clientIp: req.ip || req.headers['x-forwarded-for'] as string,
                   userAgent: req.headers['user-agent'],
+                  eventId: eventId,
                 }),
                 sendUtmifyPurchase({
                   orderId: paymentId,
@@ -515,8 +519,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             .where(eq(customers.id, customerDb.id));
 
           const valueInReais = amount / 100;
+          const eventId = `purchase_${transaction_id}`;
           
-          console.log(`=== WEBHOOK NOTIFYING META & UTMIFY: ${customerDb.nome} - R$ ${valueInReais} ===`);
+          console.log(`=== WEBHOOK NOTIFYING META & UTMIFY: ${customerDb.nome} - R$ ${valueInReais} (EventID: ${eventId}) ===`);
           
           // Wait for notifications to complete for webhook
           try {
@@ -530,6 +535,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 contentName: 'iDPRT MT610 - Impressora Termica Inkless',
                 clientIp: req.ip || req.headers['x-forwarded-for'] as string,
                 userAgent: req.headers['user-agent'],
+                eventId: eventId,
               }),
               sendUtmifyPurchase({
                 orderId: transaction_id.toString(),
