@@ -452,29 +452,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             console.log(`=== NOTIFYING META & UTMIFY: ${customer.nome} - R$ ${valueInReais} ===`);
             
-            // Execute parallel notifications
-            Promise.all([
-              sendMetaConversionEvent({
-                eventName: 'Purchase',
-                value: valueInReais,
-                currency: 'BRL',
-                phone: customer.telefone,
-                contentId: 'impressora_termica',
-                contentName: 'iDPRT MT610 - Impressora Termica Inkless',
-                clientIp: req.ip || req.headers['x-forwarded-for'] as string,
-                userAgent: req.headers['user-agent'],
-              }),
-              sendUtmifyPurchase({
-                orderId: paymentId,
-                amountInCents: amountInCents,
-                customerName: customer.nome,
-                customerEmail: 'cliente@email.com',
-                customerPhone: customer.telefone,
-                customerDocument: null,
-                productName: 'Impressora Térmica Portátil iDPRT MT610',
-                clientIp: req.ip || req.headers['x-forwarded-for'] as string,
-              })
-            ]).catch(err => console.error('Error in confirmation notifications:', err));
+            // Wait for notifications to complete before proceeding
+            try {
+              await Promise.all([
+                sendMetaConversionEvent({
+                  eventName: 'Purchase',
+                  value: valueInReais,
+                  currency: 'BRL',
+                  phone: customer.telefone,
+                  contentId: 'impressora_termica',
+                  contentName: 'iDPRT MT610 - Impressora Termica Inkless',
+                  clientIp: req.ip || req.headers['x-forwarded-for'] as string,
+                  userAgent: req.headers['user-agent'],
+                }),
+                sendUtmifyPurchase({
+                  orderId: paymentId,
+                  amountInCents: amountInCents,
+                  customerName: customer.nome,
+                  customerEmail: 'cliente@email.com',
+                  customerPhone: customer.telefone,
+                  customerDocument: null,
+                  productName: 'Impressora Térmica Portátil iDPRT MT610',
+                  clientIp: req.ip || req.headers['x-forwarded-for'] as string,
+                })
+              ]);
+              console.log('=== ALL NOTIFICATIONS SENT SUCCESSFULLY ===');
+            } catch (err) {
+              console.error('Error in confirmation notifications:', err);
+            }
           }
         } catch (dbError) {
           console.error('Error updating customer payment status:', dbError);
@@ -513,29 +518,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           console.log(`=== WEBHOOK NOTIFYING META & UTMIFY: ${customerDb.nome} - R$ ${valueInReais} ===`);
           
-          // Execute parallel notifications for webhook
-          Promise.all([
-            sendMetaConversionEvent({
-              eventName: 'Purchase',
-              value: valueInReais,
-              currency: 'BRL',
-              phone: customerDb.telefone,
-              contentId: 'impressora_termica',
-              contentName: 'iDPRT MT610 - Impressora Termica Inkless',
-              clientIp: req.ip || req.headers['x-forwarded-for'] as string,
-              userAgent: req.headers['user-agent'],
-            }),
-            sendUtmifyPurchase({
-              orderId: transaction_id.toString(),
-              amountInCents: amount,
-              customerName: customerDb.nome,
-              customerEmail: customer?.email || 'cliente@email.com',
-              customerPhone: customerDb.telefone,
-              customerDocument: customer?.document || null,
-              productName: 'Impressora Térmica Portátil iDPRT MT610',
-              clientIp: req.ip || req.headers['x-forwarded-for'] as string,
-            })
-          ]).catch(err => console.error('Error in webhook notifications:', err));
+          // Wait for notifications to complete for webhook
+          try {
+            await Promise.all([
+              sendMetaConversionEvent({
+                eventName: 'Purchase',
+                value: valueInReais,
+                currency: 'BRL',
+                phone: customerDb.telefone,
+                contentId: 'impressora_termica',
+                contentName: 'iDPRT MT610 - Impressora Termica Inkless',
+                clientIp: req.ip || req.headers['x-forwarded-for'] as string,
+                userAgent: req.headers['user-agent'],
+              }),
+              sendUtmifyPurchase({
+                orderId: transaction_id.toString(),
+                amountInCents: amount,
+                customerName: customerDb.nome,
+                customerEmail: customer?.email || 'cliente@email.com',
+                customerPhone: customerDb.telefone,
+                customerDocument: customer?.document || null,
+                productName: 'Impressora Térmica Portátil iDPRT MT610',
+                clientIp: req.ip || req.headers['x-forwarded-for'] as string,
+              })
+            ]);
+            console.log('=== WEBHOOK ALL NOTIFICATIONS SENT SUCCESSFULLY ===');
+          } catch (err) {
+            console.error('Error in webhook notifications:', err);
+          }
         }
       }
 
