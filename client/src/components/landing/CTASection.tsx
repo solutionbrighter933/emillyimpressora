@@ -97,7 +97,7 @@ export default function CTASection() {
         >
           <div className="flex flex-wrap justify-center gap-3 mb-6">
             <Badge className="px-4 py-2 bg-gradient-to-r from-red-600 to-red-500 text-white border-0">
-              <span>Natal da Emilly!</span>
+              <span>Últimas Unidades</span>
             </Badge>
             <Badge className="px-4 py-2 bg-gradient-to-r from-red-500 to-orange-500 text-white border-0">
               <Flame className="w-4 h-4 mr-1" />

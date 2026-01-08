@@ -119,7 +119,7 @@ export default function HeroSection() {
             <div className="absolute inset-0 bg-red-600/40 blur-2xl rounded-full animate-pulse scale-110" />
             <div className="absolute inset-0 bg-red-500/30 blur-3xl rounded-full animate-ping opacity-50" />
             <span className="relative text-base font-extrabold text-red-400 drop-shadow-[0_0_8px_rgba(239,68,68,0.8)] tracking-wide">
-              🎄 Natal com 55% Off!
+              Só hoje com 55% Off!
             </span>
           </motion.div>
         </div>
