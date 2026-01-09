@@ -61,6 +61,7 @@ const brazilianStates = [
 
 const addressSchema = z.object({
   nome: z.string().min(2, "Digite seu nome completo"),
+  email: z.string().email("Digite um email válido"),
   telefone: z.string().min(10, "Digite um telefone válido").max(15, "Telefone inválido"),
   estado: z.string().min(1, "Selecione o estado"),
   cidade: z.string().min(2, "Digite a cidade"),
@@ -94,6 +95,7 @@ export default function CheckoutPage() {
     resolver: zodResolver(addressSchema),
     defaultValues: {
       nome: "",
+      email: "",
       telefone: "",
       estado: "",
       cidade: "",
@@ -219,6 +221,24 @@ export default function CheckoutPage() {
                               placeholder="Seu nome completo" 
                               {...field}
                               data-testid="input-nome"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm">E-mail</FormLabel>
+                          <FormControl>
+                            <Input 
+                              type="email"
+                              placeholder="seu@email.com" 
+                              {...field}
+                              data-testid="input-email"
                             />
                           </FormControl>
                           <FormMessage />

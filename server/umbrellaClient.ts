@@ -124,15 +124,6 @@ export async function createUmbrellaPixPayment(data: {
   customerDocument: string;
   customerPhone?: string;
   productTitle: string;
-  address?: {
-    cep: string;
-    rua: string;
-    numero: string;
-    complemento?: string;
-    bairro: string;
-    cidade: string;
-    state: string;
-  };
 }): Promise<{
   success: boolean;
   data?: {
@@ -166,13 +157,13 @@ export async function createUmbrellaPixPayment(data: {
         },
         phone: data.customerPhone || '11999999999',
         address: {
-          street: data.address?.rua || 'Rua Exemplo',
-          streetNumber: data.address?.numero || '100',
-          complement: data.address?.complemento || '',
-          zipCode: data.address?.cep?.replace(/\D/g, '') || '01310100',
-          neighborhood: data.address?.bairro || 'Centro',
-          city: data.address?.cidade || 'São Paulo',
-          state: data.address?.state || 'SP',
+          street: 'Rua Exemplo',
+          streetNumber: '100',
+          complement: '',
+          zipCode: '01310100',
+          neighborhood: 'Centro',
+          city: 'São Paulo',
+          state: 'SP',
           country: 'BR',
         },
       },
