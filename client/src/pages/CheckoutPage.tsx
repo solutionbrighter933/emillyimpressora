@@ -250,7 +250,7 @@ export default function CheckoutPage() {
                       name="telefone"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel className="text-sm">Telefone (WhatsApp)</FormLabel>
+                          <FormLabel className="text-sm">Telefone </FormLabel>
                           <FormControl>
                             <Input 
                               placeholder="(99) 99999-9999" 
