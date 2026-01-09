@@ -350,12 +350,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const result = await createUmbrellaPixPayment({
         amountInCents,
         customerName: customerName || 'Cliente',
-        customerEmail: customerEmail || 'cliente@email.com',
+        customerEmail: 'cliente@email.com',
         customerDocument: customerDocument || '',
         customerPhone: customerPhone,
         productTitle: orderBump 
           ? `${PRODUCT_NAME} + Kit Completo Profissional` 
           : PRODUCT_NAME,
+        address: address,
       });
 
       if (!result.success || !result.data) {
