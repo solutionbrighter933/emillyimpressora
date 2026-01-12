@@ -69,13 +69,13 @@ Preferred communication style: Simple, everyday language.
 
 ### Payment Processing
 
-**PIX via PushinPay** (`server/pushinpayClient.ts`)
-- PushinPay API integration for PIX payments (https://api.pushinpay.com.br/api)
-- Authentication via Bearer token (PUSHINPAY_API_KEY secret)
-- Returns PIX copia e cola code (qr_code) and QR code base64 image
+**PIX via Sunize** (`server/sunizeClient.ts`)
+- Sunize API integration for PIX payments (https://api.sunize.com.br/v1)
+- Authentication via x-api-key and x-api-secret headers
+- Credentials stored securely: SUNIZE_CLIENT_KEY, SUNIZE_CLIENT_SECRET (secrets)
+- Returns PIX copia e cola code (payload)
 - Status polling every 5 seconds to verify payment completion
-- Status values: created (pending), paid, canceled, expired
-- Webhook endpoint: `/api/webhooks/pushinpay` for real-time payment notifications
+- Status values: PENDING, AUTHORIZED (paid), FAILED, CHARGEBACK, IN_DISPUTE
 
 **Card Payment Flow (Cart Recovery)**
 - Card payments are simulated as declined to trigger cart recovery

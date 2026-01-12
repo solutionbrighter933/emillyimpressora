@@ -2,7 +2,7 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import crypto from "crypto";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
-import { createPushinPayPixPayment, getPushinPayPixStatus, mapPushinPayStatus } from "./pushinpayClient";
+import { createUmbrellaPixPayment, getUmbrellaPixStatus, mapUmbrellaStatus } from "./umbrellaClient";
 import { sendUtmifyPurchase, sendUtmifyPendingOrder } from "./utmifyClient";
 import { db } from "./db";
 import { customers } from "@shared/schema";
@@ -347,7 +347,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         amountInCents += ORDER_BUMP_PRICE;
       }
 
-      const result = await createPushinPayPixPayment({
+      const result = await createUmbrellaPixPayment({
         amountInCents,
         customerName: customerName || 'Cliente',
         customerEmail: customerEmail || 'cliente@email.com',
@@ -359,7 +359,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       if (!result.success || !result.data) {
-        console.error('PushinPay error:', result);
+        console.error('Umbrella error:', result);
         return res.status(400).json({ 
           error: 'Erro ao criar pagamento PIX',
           details: result.error
@@ -424,7 +424,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { paymentId } = req.params;
       
-      const result = await getPushinPayPixStatus(paymentId);
+      const result = await getUmbrellaPixStatus(paymentId);
 
       if (!result.success || !result.data) {
         return res.status(400).json({ 
@@ -433,7 +433,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
       }
 
-      const mappedStatus = mapPushinPayStatus(result.data.status);
+      const mappedStatus = mapUmbrellaStatus(result.data.status);
       
       if (mappedStatus === 'completed') {
         try {
@@ -475,7 +475,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   customerName: customer.nome,
                   customerEmail: 'cliente@email.com',
                   customerPhone: customer.telefone,
-                  customerDocument: result.data?.payerDocument || null,
+                  customerDocument: null,
                   productName: 'Impressora Térmica Portátil iDPRT MT610',
                   clientIp: req.ip || req.headers['x-forwarded-for'] as string,
                 })
@@ -503,14 +503,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/webhooks/pushinpay', async (req: Request, res: Response) => {
+  app.post('/api/webhooks/umbrella', async (req: Request, res: Response) => {
     try {
-      const { id, status, value, payer_name, payer_national_registration } = req.body;
-      console.log(`PushinPay Webhook received: ID ${id}, Status: ${status}`);
+      const { transaction_id, status, amount, customer } = req.body;
+      console.log(`Umbrella Webhook received: ID ${transaction_id}, Status: ${status}`);
 
-      if (status === 'paid') {
-        const transaction_id = id;
-        const amount = value;
+      if (status === 'approved') {
         const [customerDb] = await db.select().from(customers).where(eq(customers.paymentId, transaction_id.toString()));
         
         if (customerDb && customerDb.paymentStatus !== 'completed') {
@@ -543,9 +541,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 orderId: transaction_id.toString(),
                 amountInCents: amount,
                 customerName: customerDb.nome,
-                customerEmail: 'cliente@email.com',
+                customerEmail: customer?.email || 'cliente@email.com',
                 customerPhone: customerDb.telefone,
-                customerDocument: payer_national_registration || null,
+                customerDocument: customer?.document || null,
                 productName: 'Impressora Térmica Portátil iDPRT MT610',
                 clientIp: req.ip || req.headers['x-forwarded-for'] as string,
               })
@@ -559,7 +557,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({ success: true });
     } catch (error: any) {
-      console.error('PushinPay Webhook error:', error);
+      console.error('Umbrella Webhook error:', error);
       res.status(500).json({ error: error.message });
     }
   });
