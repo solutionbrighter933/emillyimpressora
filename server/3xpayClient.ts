@@ -1,19 +1,5 @@
 const THREEXPAY_BASE_URL = 'https://gateway.3xpay.co';
 
-interface ThreeXPayCashInRequest {
-  transaction: {
-    amount: number;
-    callback_url: string;
-    external_id: string;
-    expiration?: number;
-    custom_message?: string;
-    debtor?: {
-      name: string;
-      document: string;
-    };
-  };
-}
-
 interface ThreeXPayCashInResponse {
   status: string;
   payment: {
@@ -74,7 +60,7 @@ export async function create3XPayPixPayment(data: {
     
     const amountInReais = data.amountInCents / 100;
     
-    const requestBody: ThreeXPayCashInRequest = {
+    const requestBody: Record<string, any> = {
       transaction: {
         amount: amountInReais,
         callback_url: data.callbackUrl,
@@ -117,14 +103,16 @@ export async function create3XPayPixPayment(data: {
 
     const result = JSON.parse(responseText) as ThreeXPayCashInResponse;
     
+    const transactionId = result.transaction_id || result.payment?.transaction_id || '';
+    
     return {
       success: true,
       data: {
-        id: result.transaction_id,
-        pixCode: result.payment.payment_code,
+        id: transactionId,
+        pixCode: result.payment?.payment_code || '',
         amount: data.amountInCents,
-        status: result.status,
-        link: result.payment.link,
+        status: result.status || 'PENDING',
+        link: result.payment?.link,
       },
     };
   } catch (error: any) {
@@ -144,17 +132,22 @@ export function parse3XPayWebhook(payload: any): {
   customerName?: string;
   customerDocument?: string;
 } {
-  const webhookData = payload as ThreeXPayWebhookPayload;
+  const transactionId = payload.transactionId || payload.transaction_id || '';
+  const status = payload.transactionStatus || payload.status || 'PENDING';
+  const valueStr = payload.value || '0';
+  const amountInCents = Math.round(parseFloat(valueStr) * 100);
+  const externalId = payload.externalId || payload.external_id || '';
   
-  const amountInCents = Math.round(parseFloat(webhookData.value) * 100);
+  const customerName = payload.debtorAccount?.name || payload.debtor?.name;
+  const customerDocument = payload.debtorAccount?.document || payload.debtor?.document;
   
   return {
-    transactionId: webhookData.transactionId,
-    status: webhookData.transactionStatus,
+    transactionId,
+    status,
     amount: amountInCents,
-    externalId: webhookData.externalId,
-    customerName: webhookData.debtorAccount?.name,
-    customerDocument: webhookData.debtorAccount?.document,
+    externalId,
+    customerName,
+    customerDocument,
   };
 }
 

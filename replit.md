@@ -69,29 +69,31 @@ Preferred communication style: Simple, everyday language.
 
 ### Payment Processing
 
-**PIX via Sunize** (`server/sunizeClient.ts`)
-- Sunize API integration for PIX payments (https://api.sunize.com.br/v1)
-- Authentication via x-api-key and x-api-secret headers
-- Credentials stored securely: SUNIZE_CLIENT_KEY, SUNIZE_CLIENT_SECRET (secrets)
-- Returns PIX copia e cola code (payload)
-- Status polling every 5 seconds to verify payment completion
-- Status values: PENDING, AUTHORIZED (paid), FAILED, CHARGEBACK, IN_DISPUTE
+**PIX via 3X Pay** (`server/3xpayClient.ts`)
+- 3X Pay API integration for PIX payments (https://gateway.3xpay.co)
+- Authentication via api_key and api_secret headers
+- Credentials stored securely: THREEXPAY_API_KEY, THREEXPAY_API_SECRET (secrets)
+- Creates cash-in transactions and returns PIX copia e cola code (payment_code)
+- Webhook-based payment confirmation (no polling needed)
+- Webhook endpoint: `/api/webhooks/3xpay`
+- Status values: PENDING, PAID
 
 **Card Payment Flow (Cart Recovery)**
 - Card payments are simulated as declined to trigger cart recovery
 - Recovery offers special PIX discounts:
   - Without order bump: R$29.87 (special discount)
   - With order bump: 50% OFF on total (R$34.49)
-- Meta Pixel Purchase event fires when Sync Pay confirms payment (status=completed), not when copying PIX code
+- Meta Pixel Purchase event fires when 3X Pay confirms payment via webhook (status=PAID), not when copying PIX code
 - Meta Conversions API (server-side) also sends Purchase event directly to Meta when payment is confirmed, ensuring reliable tracking even with ad blockers
 
 **Payment Flow**
 1. User enters shipping address on checkout page
 2. Selects payment method (PIX or Card)
-3. For PIX: Creates Sync Pay transaction, displays copia e cola code
+3. For PIX: Creates 3X Pay transaction, displays copia e cola code
 4. For Card: Shows "declined" message with special PIX recovery offer
-5. Meta Pixel Purchase event fires when PIX payment confirmed
-6. Redirects to thank you page with order summary
+5. 3X Pay sends webhook when PIX payment is confirmed
+6. Meta Pixel Purchase event fires when webhook confirms payment
+7. Redirects to thank you page with order summary
 
 ### Database Schema
 
