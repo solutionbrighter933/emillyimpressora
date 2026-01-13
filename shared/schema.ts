@@ -12,11 +12,13 @@ export const users = pgTable("users", {
 export const customers = pgTable("customers", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   nome: text("nome").notNull(),
+  email: text("email"),
   telefone: text("telefone").notNull(),
   paymentId: text("payment_id"),
   paymentStatus: text("payment_status").notNull().default("pending"),
   amount: integer("amount").notNull(),
   webhookSent: text("webhook_sent").notNull().default("no"),
+  notificationsSent: text("notifications_sent").notNull().default("no"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

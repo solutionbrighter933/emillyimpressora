@@ -367,30 +367,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       let customerId: string | null = null;
-      const hasValidName = customerName && customerName.trim().length >= 2;
-      const hasValidPhone = customerPhone && customerPhone.replace(/\D/g, '').length >= 10;
+      const safeName = (customerName && customerName.trim().length >= 2) ? customerName.trim() : 'Cliente';
+      const safePhone = customerPhone ? formatPhoneNumber(customerPhone) : '5500000000000';
+      const safeEmail = customerEmail || 'cliente@email.com';
       
-      if (hasValidName && hasValidPhone) {
-        try {
-          const normalizedPhone = formatPhoneNumber(customerPhone);
-          
-          const [newCustomer] = await db.insert(customers).values({
-            nome: customerName.trim(),
-            telefone: normalizedPhone,
-            paymentId: result.data.id,
-            amount: amountInCents,
-            paymentStatus: 'pending',
-          }).returning();
-          
-          customerId = newCustomer.id;
-          console.log(`Customer saved: ${customerId} - ${customerName} - ${normalizedPhone}`);
-          
+      try {
+        const [newCustomer] = await db.insert(customers).values({
+          nome: safeName,
+          email: safeEmail,
+          telefone: safePhone,
+          paymentId: result.data.id,
+          amount: amountInCents,
+          paymentStatus: 'pending',
+        }).returning();
+        
+        customerId = newCustomer.id;
+        console.log(`Customer saved: ${customerId} - ${safeName} - ${safePhone} - ${safeEmail}`);
+        
+        if (customerPhone && customerPhone.replace(/\D/g, '').length >= 10) {
           scheduleRecoveryWebhook(customerId);
-        } catch (dbError) {
-          console.error('Error saving customer:', dbError);
         }
-      } else {
-        console.log('Customer not saved - missing valid name or phone');
+      } catch (dbError) {
+        console.error('Error saving customer:', dbError);
       }
 
       sendUtmifyPendingOrder({
@@ -436,33 +434,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const mappedStatus = mapUmbrellaStatus(result.data.status);
       
       if (mappedStatus === 'completed') {
+        const eventId = `purchase_${paymentId}`;
+        
+        let customer = null;
+        let alreadyNotified = false;
+        
         try {
-          const [customer] = await db.select().from(customers).where(eq(customers.paymentId, paymentId));
+          const [customerRecord] = await db.select().from(customers).where(eq(customers.paymentId, paymentId));
+          customer = customerRecord;
+          
           if (customer) {
             cancelRecoveryWebhook(customer.id);
+            alreadyNotified = customer.notificationsSent === 'yes';
             
             await db.update(customers)
               .set({ paymentStatus: 'completed' })
               .where(eq(customers.id, customer.id));
             
-            console.log(`Payment confirmed for customer ${customer.id}, webhook cancelled`);
-            
-            const valueInReais = result.data.amount ? result.data.amount / 100 : customer.amount / 100;
-            const amountInCents = result.data.amount || customer.amount;
-            
-            // Use the same paymentId as eventId for deduplication between Pixel and CAPI
-            const eventId = `purchase_${paymentId}`;
-            
-            console.log(`=== NOTIFYING META & UTMIFY: ${customer.nome} - R$ ${valueInReais} (EventID: ${eventId}) ===`);
-            
-            // Wait for notifications to complete before proceeding
+            console.log(`Payment confirmed for customer ${customer.id}, already notified: ${alreadyNotified}`);
+          }
+        } catch (dbError) {
+          console.error('Error updating customer payment status:', dbError);
+        }
+        
+        if (!alreadyNotified) {
+          const customerName = customer?.nome || 'Cliente';
+          const customerEmail = customer?.email || 'cliente@email.com';
+          const customerPhone = customer?.telefone || '';
+          const amountInCents = result.data.amount ?? customer?.amount ?? 0;
+          const valueInReais = amountInCents / 100;
+          
+          if (amountInCents <= 0) {
+            console.error(`=== INVALID AMOUNT for ${paymentId}, skipping notifications ===`);
+          } else {
+            console.log(`=== NOTIFYING META & UTMIFY: ${customerName} - R$ ${valueInReais} (EventID: ${eventId}) ===`);
+          
             try {
               await Promise.all([
                 sendMetaConversionEvent({
                   eventName: 'Purchase',
                   value: valueInReais,
                   currency: 'BRL',
-                  phone: customer.telefone,
+                  email: customerEmail,
+                  phone: customerPhone,
                   contentId: 'impressora_termica',
                   contentName: 'iDPRT MT610 - Impressora Termica Inkless',
                   clientIp: req.ip || req.headers['x-forwarded-for'] as string,
@@ -472,21 +486,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
                 sendUtmifyPurchase({
                   orderId: paymentId,
                   amountInCents: amountInCents,
-                  customerName: customer.nome,
-                  customerEmail: 'cliente@email.com',
-                  customerPhone: customer.telefone,
+                  customerName: customerName,
+                  customerEmail: customerEmail,
+                  customerPhone: customerPhone || null,
                   customerDocument: null,
                   productName: 'Impressora Térmica Portátil iDPRT MT610',
                   clientIp: req.ip || req.headers['x-forwarded-for'] as string,
                 })
               ]);
+              
               console.log('=== ALL NOTIFICATIONS SENT SUCCESSFULLY ===');
+              
+              if (customer) {
+                await db.update(customers)
+                  .set({ notificationsSent: 'yes' })
+                  .where(eq(customers.id, customer.id));
+              }
             } catch (err) {
               console.error('Error in confirmation notifications:', err);
             }
           }
-        } catch (dbError) {
-          console.error('Error updating customer payment status:', dbError);
+        } else {
+          console.log(`=== SKIPPING NOTIFICATIONS (already sent) for ${paymentId} ===`);
         }
       }
 
@@ -508,50 +529,81 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { transaction_id, status, amount, customer } = req.body;
       console.log(`Umbrella Webhook received: ID ${transaction_id}, Status: ${status}`);
 
-      if (status === 'approved') {
-        const [customerDb] = await db.select().from(customers).where(eq(customers.paymentId, transaction_id.toString()));
+      if (status === 'approved' || status === 'PAID' || status === 'paid') {
+        const eventId = `purchase_${transaction_id}`;
         
-        if (customerDb && customerDb.paymentStatus !== 'completed') {
-          cancelRecoveryWebhook(customerDb.id);
+        let customerDb = null;
+        let alreadyNotified = false;
+        
+        try {
+          const [customerRecord] = await db.select().from(customers).where(eq(customers.paymentId, transaction_id.toString()));
+          customerDb = customerRecord;
           
-          await db.update(customers)
-            .set({ paymentStatus: 'completed' })
-            .where(eq(customers.id, customerDb.id));
-
-          const valueInReais = amount / 100;
-          const eventId = `purchase_${transaction_id}`;
-          
-          console.log(`=== WEBHOOK NOTIFYING META & UTMIFY: ${customerDb.nome} - R$ ${valueInReais} (EventID: ${eventId}) ===`);
-          
-          // Wait for notifications to complete for webhook
-          try {
-            await Promise.all([
-              sendMetaConversionEvent({
-                eventName: 'Purchase',
-                value: valueInReais,
-                currency: 'BRL',
-                phone: customerDb.telefone,
-                contentId: 'impressora_termica',
-                contentName: 'iDPRT MT610 - Impressora Termica Inkless',
-                clientIp: req.ip || req.headers['x-forwarded-for'] as string,
-                userAgent: req.headers['user-agent'],
-                eventId: eventId,
-              }),
-              sendUtmifyPurchase({
-                orderId: transaction_id.toString(),
-                amountInCents: amount,
-                customerName: customerDb.nome,
-                customerEmail: customer?.email || 'cliente@email.com',
-                customerPhone: customerDb.telefone,
-                customerDocument: customer?.document || null,
-                productName: 'Impressora Térmica Portátil iDPRT MT610',
-                clientIp: req.ip || req.headers['x-forwarded-for'] as string,
-              })
-            ]);
-            console.log('=== WEBHOOK ALL NOTIFICATIONS SENT SUCCESSFULLY ===');
-          } catch (err) {
-            console.error('Error in webhook notifications:', err);
+          if (customerDb) {
+            cancelRecoveryWebhook(customerDb.id);
+            alreadyNotified = customerDb.notificationsSent === 'yes';
+            
+            await db.update(customers)
+              .set({ paymentStatus: 'completed' })
+              .where(eq(customers.id, customerDb.id));
+            
+            console.log(`Webhook: Payment confirmed for customer ${customerDb.id}, already notified: ${alreadyNotified}`);
           }
+        } catch (dbError) {
+          console.error('Error updating customer in webhook:', dbError);
+        }
+        
+        if (!alreadyNotified) {
+          const customerName = customerDb?.nome || customer?.name || 'Cliente';
+          const customerEmail = customerDb?.email || customer?.email || 'cliente@email.com';
+          const customerPhone = customerDb?.telefone || customer?.phone || '';
+          const amountInCents = amount ?? customerDb?.amount ?? 0;
+          const valueInReais = amountInCents / 100;
+          
+          if (amountInCents <= 0) {
+            console.error(`=== WEBHOOK INVALID AMOUNT for ${transaction_id}, skipping notifications ===`);
+          } else {
+            console.log(`=== WEBHOOK NOTIFYING META & UTMIFY: ${customerName} - R$ ${valueInReais} (EventID: ${eventId}) ===`);
+          
+            try {
+              await Promise.all([
+                sendMetaConversionEvent({
+                  eventName: 'Purchase',
+                  value: valueInReais,
+                  currency: 'BRL',
+                  email: customerEmail,
+                  phone: customerPhone,
+                  contentId: 'impressora_termica',
+                  contentName: 'iDPRT MT610 - Impressora Termica Inkless',
+                  clientIp: req.ip || req.headers['x-forwarded-for'] as string,
+                  userAgent: req.headers['user-agent'],
+                  eventId: eventId,
+                }),
+                sendUtmifyPurchase({
+                  orderId: transaction_id.toString(),
+                  amountInCents: amountInCents,
+                  customerName: customerName,
+                  customerEmail: customerEmail,
+                  customerPhone: customerPhone || null,
+                  customerDocument: customer?.document || null,
+                  productName: 'Impressora Térmica Portátil iDPRT MT610',
+                  clientIp: req.ip || req.headers['x-forwarded-for'] as string,
+                })
+              ]);
+              
+              console.log('=== WEBHOOK ALL NOTIFICATIONS SENT SUCCESSFULLY ===');
+              
+              if (customerDb) {
+                await db.update(customers)
+                  .set({ notificationsSent: 'yes' })
+                  .where(eq(customers.id, customerDb.id));
+              }
+            } catch (err) {
+              console.error('Error in webhook notifications:', err);
+            }
+          }
+        } else {
+          console.log(`=== WEBHOOK SKIPPING NOTIFICATIONS (already sent) for ${transaction_id} ===`);
         }
       }
 
