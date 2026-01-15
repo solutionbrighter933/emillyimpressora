@@ -2,7 +2,7 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import crypto from "crypto";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
-import { create3XPayPixPayment, parse3XPayWebhook, map3XPayStatus } from "./3xpayClient";
+import { createUmbrellaPixPayment, getUmbrellaPixStatus, mapUmbrellaStatus } from "./umbrellaClient";
 import { sendUtmifyPurchase, sendUtmifyPendingOrder } from "./utmifyClient";
 import { db } from "./db";
 import { customers } from "@shared/schema";
@@ -347,24 +347,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         amountInCents += ORDER_BUMP_PRICE;
       }
 
-      const externalId = `order_${Date.now()}_${Math.random().toString(36).substring(7)}`;
-      const protocol = req.headers['x-forwarded-proto'] || 'https';
-      const host = req.headers.host || 'localhost:5000';
-      const callbackUrl = `${protocol}://${host}/api/webhooks/3xpay`;
-
-      const result = await create3XPayPixPayment({
+      const result = await createUmbrellaPixPayment({
         amountInCents,
         customerName: customerName || 'Cliente',
+        customerEmail: customerEmail || 'cliente@email.com',
         customerDocument: customerDocument || '',
-        externalId,
-        callbackUrl,
-        customMessage: orderBump 
+        customerPhone: customerPhone,
+        productTitle: orderBump 
           ? `${PRODUCT_NAME} + Kit Completo Profissional` 
           : PRODUCT_NAME,
       });
 
       if (!result.success || !result.data) {
-        console.error('3X Pay error:', result);
+        console.error('Umbrella error:', result);
         return res.status(400).json({ 
           error: 'Erro ao criar pagamento PIX',
           details: result.error
@@ -427,23 +422,101 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { paymentId } = req.params;
       
-      let customer = null;
-      try {
-        const [customerRecord] = await db.select().from(customers).where(eq(customers.paymentId, paymentId));
-        customer = customerRecord;
-      } catch (dbError) {
-        console.error('Error fetching customer status:', dbError);
+      const result = await getUmbrellaPixStatus(paymentId);
+
+      if (!result.success || !result.data) {
+        return res.status(400).json({ 
+          error: 'Erro ao verificar status',
+          details: result.error
+        });
       }
 
-      const status = customer?.paymentStatus || 'pending';
-      const mappedStatus = map3XPayStatus(status);
+      const mappedStatus = mapUmbrellaStatus(result.data.status);
+      
+      if (mappedStatus === 'completed') {
+        const eventId = `purchase_${paymentId}`;
+        
+        let customer = null;
+        let alreadyNotified = false;
+        
+        try {
+          const [customerRecord] = await db.select().from(customers).where(eq(customers.paymentId, paymentId));
+          customer = customerRecord;
+          
+          if (customer) {
+            cancelRecoveryWebhook(customer.id);
+            alreadyNotified = customer.notificationsSent === 'yes';
+            
+            await db.update(customers)
+              .set({ paymentStatus: 'completed' })
+              .where(eq(customers.id, customer.id));
+            
+            console.log(`Payment confirmed for customer ${customer.id}, already notified: ${alreadyNotified}`);
+          }
+        } catch (dbError) {
+          console.error('Error updating customer payment status:', dbError);
+        }
+        
+        if (!alreadyNotified) {
+          const customerName = customer?.nome || 'Cliente';
+          const customerEmail = customer?.email || 'cliente@email.com';
+          const customerPhone = customer?.telefone || '';
+          const amountInCents = result.data.amount ?? customer?.amount ?? 0;
+          const valueInReais = amountInCents / 100;
+          
+          if (amountInCents <= 0) {
+            console.error(`=== INVALID AMOUNT for ${paymentId}, skipping notifications ===`);
+          } else {
+            console.log(`=== NOTIFYING META & UTMIFY: ${customerName} - R$ ${valueInReais} (EventID: ${eventId}) ===`);
+          
+            try {
+              await Promise.all([
+                sendMetaConversionEvent({
+                  eventName: 'Purchase',
+                  value: valueInReais,
+                  currency: 'BRL',
+                  email: customerEmail,
+                  phone: customerPhone,
+                  contentId: 'impressora_termica',
+                  contentName: 'iDPRT MT610 - Impressora Termica Inkless',
+                  clientIp: req.ip || req.headers['x-forwarded-for'] as string,
+                  userAgent: req.headers['user-agent'],
+                  eventId: eventId,
+                }),
+                sendUtmifyPurchase({
+                  orderId: paymentId,
+                  amountInCents: amountInCents,
+                  customerName: customerName,
+                  customerEmail: customerEmail,
+                  customerPhone: customerPhone || null,
+                  customerDocument: null,
+                  productName: 'Impressora Térmica Portátil iDPRT MT610',
+                  clientIp: req.ip || req.headers['x-forwarded-for'] as string,
+                })
+              ]);
+              
+              console.log('=== ALL NOTIFICATIONS SENT SUCCESSFULLY ===');
+              
+              if (customer) {
+                await db.update(customers)
+                  .set({ notificationsSent: 'yes' })
+                  .where(eq(customers.id, customer.id));
+              }
+            } catch (err) {
+              console.error('Error in confirmation notifications:', err);
+            }
+          }
+        } else {
+          console.log(`=== SKIPPING NOTIFICATIONS (already sent) for ${paymentId} ===`);
+        }
+      }
 
       res.json({
         success: true,
         status: mappedStatus,
-        paymentId: paymentId,
-        amount: customer?.amount || 0,
-        paidAt: mappedStatus === 'completed' ? new Date().toISOString() : null,
+        paymentId: result.data.id,
+        amount: result.data.amount,
+        paidAt: result.data.paidAt,
       });
     } catch (error: any) {
       console.error('Error checking PIX status:', error);
@@ -451,23 +524,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/webhooks/3xpay', async (req: Request, res: Response) => {
+  app.post('/api/webhooks/umbrella', async (req: Request, res: Response) => {
     try {
-      console.log('3X Pay Webhook received:', JSON.stringify(req.body));
-      
-      const webhookData = parse3XPayWebhook(req.body);
-      const { transactionId, status, amount, externalId, customerName: webhookCustomerName } = webhookData;
-      
-      console.log(`3X Pay Webhook: Transaction ${transactionId}, External ID: ${externalId}, Status: ${status}`);
+      const { transaction_id, status, amount, customer } = req.body;
+      console.log(`Umbrella Webhook received: ID ${transaction_id}, Status: ${status}`);
 
-      if (status === 'PAID') {
-        const eventId = `purchase_${transactionId}`;
+      if (status === 'approved' || status === 'PAID' || status === 'paid') {
+        const eventId = `purchase_${transaction_id}`;
         
         let customerDb = null;
         let alreadyNotified = false;
         
         try {
-          const [customerRecord] = await db.select().from(customers).where(eq(customers.paymentId, transactionId));
+          const [customerRecord] = await db.select().from(customers).where(eq(customers.paymentId, transaction_id.toString()));
           customerDb = customerRecord;
           
           if (customerDb) {
@@ -485,16 +554,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         
         if (!alreadyNotified) {
-          const finalCustomerName = customerDb?.nome || webhookCustomerName || 'Cliente';
-          const customerEmail = customerDb?.email || 'cliente@email.com';
-          const customerPhone = customerDb?.telefone || '';
+          const customerName = customerDb?.nome || customer?.name || 'Cliente';
+          const customerEmail = customerDb?.email || customer?.email || 'cliente@email.com';
+          const customerPhone = customerDb?.telefone || customer?.phone || '';
           const amountInCents = amount ?? customerDb?.amount ?? 0;
           const valueInReais = amountInCents / 100;
           
           if (amountInCents <= 0) {
-            console.error(`=== WEBHOOK INVALID AMOUNT for ${transactionId}, skipping notifications ===`);
+            console.error(`=== WEBHOOK INVALID AMOUNT for ${transaction_id}, skipping notifications ===`);
           } else {
-            console.log(`=== WEBHOOK NOTIFYING META & UTMIFY: ${finalCustomerName} - R$ ${valueInReais} (EventID: ${eventId}) ===`);
+            console.log(`=== WEBHOOK NOTIFYING META & UTMIFY: ${customerName} - R$ ${valueInReais} (EventID: ${eventId}) ===`);
           
             try {
               await Promise.all([
@@ -511,12 +580,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
                   eventId: eventId,
                 }),
                 sendUtmifyPurchase({
-                  orderId: transactionId,
+                  orderId: transaction_id.toString(),
                   amountInCents: amountInCents,
-                  customerName: finalCustomerName,
+                  customerName: customerName,
                   customerEmail: customerEmail,
                   customerPhone: customerPhone || null,
-                  customerDocument: webhookData.customerDocument || null,
+                  customerDocument: customer?.document || null,
                   productName: 'Impressora Térmica Portátil iDPRT MT610',
                   clientIp: req.ip || req.headers['x-forwarded-for'] as string,
                 })
@@ -534,13 +603,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             }
           }
         } else {
-          console.log(`=== WEBHOOK SKIPPING NOTIFICATIONS (already sent) for ${transactionId} ===`);
+          console.log(`=== WEBHOOK SKIPPING NOTIFICATIONS (already sent) for ${transaction_id} ===`);
         }
       }
 
-      res.status(200).json({ success: true });
+      res.json({ success: true });
     } catch (error: any) {
-      console.error('3X Pay Webhook error:', error);
+      console.error('Umbrella Webhook error:', error);
       res.status(500).json({ error: error.message });
     }
   });
