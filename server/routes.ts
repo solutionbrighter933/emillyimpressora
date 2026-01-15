@@ -432,6 +432,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const mappedStatus = mapUmbrellaStatus(result.data.status);
+      console.log(`Status for ${paymentId}: raw=${result.data.status}, mapped=${mappedStatus}`);
       
       if (mappedStatus === 'completed') {
         const eventId = `purchase_${paymentId}`;
@@ -610,6 +611,92 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true });
     } catch (error: any) {
       console.error('Umbrella Webhook error:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Admin endpoint to resend notifications for completed payments that weren't notified
+  app.post('/api/admin/resend-notifications', async (req: Request, res: Response) => {
+    try {
+      console.log('=== ADMIN: RESENDING MISSED NOTIFICATIONS ===');
+      
+      // Find all completed payments that weren't notified
+      const missedNotifications = await db.select()
+        .from(customers)
+        .where(
+          eq(customers.paymentStatus, 'completed')
+        );
+      
+      const pendingNotifications = missedNotifications.filter(c => c.notificationsSent !== 'yes');
+      
+      console.log(`Found ${pendingNotifications.length} completed payments without notifications`);
+      
+      const results: { paymentId: string; nome: string; success: boolean; error?: string }[] = [];
+      
+      for (const customer of pendingNotifications) {
+        const paymentId = customer.paymentId || customer.id;
+        const eventId = `purchase_${paymentId}`;
+        const amountInCents = customer.amount || 0;
+        const valueInReais = amountInCents / 100;
+        
+        if (amountInCents <= 0) {
+          console.log(`Skipping ${paymentId} - invalid amount`);
+          results.push({ paymentId: paymentId, nome: customer.nome, success: false, error: 'Invalid amount' });
+          continue;
+        }
+        
+        console.log(`Processing: ${customer.nome} - R$ ${valueInReais} - ${paymentId}`);
+        
+        try {
+          await Promise.all([
+            sendMetaConversionEvent({
+              eventName: 'Purchase',
+              value: valueInReais,
+              currency: 'BRL',
+              email: customer.email || 'cliente@email.com',
+              phone: customer.telefone || '',
+              contentId: 'impressora_termica',
+              contentName: 'iDPRT MT610 - Impressora Termica Inkless',
+              clientIp: req.ip || req.headers['x-forwarded-for'] as string,
+              userAgent: req.headers['user-agent'],
+              eventId: eventId,
+            }),
+            sendUtmifyPurchase({
+              orderId: paymentId,
+              amountInCents: amountInCents,
+              customerName: customer.nome,
+              customerEmail: customer.email || 'cliente@email.com',
+              customerPhone: customer.telefone || null,
+              customerDocument: null,
+              productName: 'Impressora Térmica Portátil iDPRT MT610',
+              clientIp: req.ip || req.headers['x-forwarded-for'] as string,
+            })
+          ]);
+          
+          await db.update(customers)
+            .set({ notificationsSent: 'yes' })
+            .where(eq(customers.id, customer.id));
+          
+          console.log(`SUCCESS: Notified Meta & Utmify for ${customer.nome}`);
+          results.push({ paymentId: paymentId, nome: customer.nome, success: true });
+        } catch (err: any) {
+          console.error(`ERROR: Failed to notify for ${customer.nome}:`, err.message);
+          results.push({ paymentId: paymentId, nome: customer.nome, success: false, error: err.message });
+        }
+      }
+      
+      const successCount = results.filter(r => r.success).length;
+      console.log(`=== ADMIN: Completed ${successCount}/${pendingNotifications.length} notifications ===`);
+      
+      res.json({
+        success: true,
+        total: pendingNotifications.length,
+        successful: successCount,
+        failed: pendingNotifications.length - successCount,
+        results: results
+      });
+    } catch (error: any) {
+      console.error('Admin resend notifications error:', error);
       res.status(500).json({ error: error.message });
     }
   });

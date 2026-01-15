@@ -178,6 +178,9 @@ export async function createUmbrellaPixPayment(data: {
       pix: {
         expiresInDays: 1,
       },
+      postbackUrl: process.env.REPLIT_DEV_DOMAIN 
+        ? `https://${process.env.REPLIT_DEV_DOMAIN}/api/webhooks/umbrella`
+        : 'https://localhost:5000/api/webhooks/umbrella',
       traceable: true,
       ip: '127.0.0.1',
     };
@@ -260,6 +263,8 @@ export async function getUmbrellaPixStatus(transactionId: string): Promise<{
 
     const result = await response.json() as UmbrellaStatusResponse;
     
+    console.log(`Umbrella status check for ${transactionId}: ${result.data.status}`);
+    
     return {
       success: true,
       data: {
@@ -279,10 +284,15 @@ export async function getUmbrellaPixStatus(transactionId: string): Promise<{
 }
 
 export function mapUmbrellaStatus(status: string): 'pending' | 'completed' | 'expired' | 'cancelled' {
-  switch (status.toUpperCase()) {
+  const upperStatus = status.toUpperCase();
+  console.log(`Mapping Umbrella status: ${status} -> ${upperStatus}`);
+  
+  switch (upperStatus) {
     case 'PAID':
     case 'APPROVED':
     case 'COMPLETED':
+    case 'AUTHORIZED':
+      console.log(`=== STATUS IS COMPLETED: ${status} ===`);
       return 'completed';
     case 'REFUSED':
     case 'REFUNDED':
@@ -294,6 +304,7 @@ export function mapUmbrellaStatus(status: string): 'pending' | 'completed' | 'ex
     case 'PENDING':
     case 'PROCESSING':
     case 'WAITING':
+    case 'WAITING_PAYMENT':
     default:
       return 'pending';
   }
