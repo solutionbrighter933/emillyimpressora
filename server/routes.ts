@@ -701,6 +701,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Force notify a specific customer by paymentId or customerId
+  app.post('/api/admin/force-notify', async (req: Request, res: Response) => {
+    try {
+      const { paymentId, customerId } = req.body;
+      
+      if (!paymentId && !customerId) {
+        return res.status(400).json({ error: 'paymentId or customerId required' });
+      }
+      
+      console.log(`=== ADMIN: FORCE NOTIFY ===`);
+      console.log(`Looking for: ${paymentId || customerId}`);
+      
+      let customer;
+      if (paymentId) {
+        [customer] = await db.select().from(customers).where(eq(customers.paymentId, paymentId)).limit(1);
+      }
+      if (!customer && customerId) {
+        [customer] = await db.select().from(customers).where(eq(customers.id, customerId)).limit(1);
+      }
+      
+      if (!customer) {
+        return res.status(404).json({ error: 'Customer not found' });
+      }
+      
+      const amountInCents = customer.amount || 3998;
+      const valueInReais = amountInCents / 100;
+      const eventId = `purchase_${customer.paymentId || customer.id}`;
+      
+      console.log(`Found: ${customer.nome} - R$ ${valueInReais}`);
+      
+      await Promise.all([
+        sendMetaConversionEvent({
+          eventName: 'Purchase',
+          value: valueInReais,
+          currency: 'BRL',
+          email: customer.email || 'cliente@email.com',
+          phone: customer.telefone || '',
+          contentId: 'impressora_termica',
+          contentName: 'iDPRT MT610 - Impressora Termica Inkless',
+          clientIp: req.ip || req.headers['x-forwarded-for'] as string,
+          userAgent: req.headers['user-agent'],
+          eventId: eventId,
+        }),
+        sendUtmifyPurchase({
+          orderId: customer.paymentId || customer.id,
+          amountInCents: amountInCents,
+          customerName: customer.nome,
+          customerEmail: customer.email || 'cliente@email.com',
+          customerPhone: customer.telefone || null,
+          customerDocument: null,
+          productName: 'Impressora Térmica Portátil iDPRT MT610',
+          clientIp: req.ip || req.headers['x-forwarded-for'] as string,
+        })
+      ]);
+      
+      await db.update(customers)
+        .set({ paymentStatus: 'completed', notificationsSent: 'yes' })
+        .where(eq(customers.id, customer.id));
+      
+      console.log(`SUCCESS: Force notified ${customer.nome}`);
+      
+      res.json({
+        success: true,
+        customer: customer.nome,
+        amount: valueInReais,
+        paymentId: customer.paymentId
+      });
+    } catch (error: any) {
+      console.error('Force notify error:', error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   app.post('/api/chat/emilly', async (req: Request, res: Response) => {
     try {
       const { message, history } = req.body;
